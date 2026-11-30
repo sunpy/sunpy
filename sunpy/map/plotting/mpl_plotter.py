@@ -11,6 +11,7 @@ import numpy as np
 import astropy.units as u
 from astropy.coordinates import Longitude
 from astropy.visualization.wcsaxes import Quadrangle
+from ndcube.wcs.tools import unwrap_wcs_to_fitswcs
 
 from sunpy import log
 from sunpy.coordinates.utils import get_rectangle_coordinates
@@ -22,6 +23,26 @@ from sunpy.visualization.colormaps import cm as sunpy_cm
 from sunpy.visualization.visualization import _PrecomputedPixelCornersTransform
 
 __all__ = ['MapPlotter']
+
+
+def _get_fits_wcs(wcs):
+    """
+    Return a FITS WCS (with a ``.wcs`` attribute) for ``wcs``.
+
+    ``axes.wcs`` on a `~astropy.visualization.wcsaxes.WCSAxes` is not
+    guaranteed to be a FITS WCS: it can be any APE-14 (low-level) WCS object,
+    for example a `~astropy.wcs.wcsapi.SlicedLowLevelWCS`.  Those objects do
+    not have the ``.wcs`` attribute, so code that accesses ``axes.wcs.wcs``
+    fails with an ``AttributeError``.
+
+    If ``wcs`` already exposes a ``.wcs`` attribute it is returned unchanged,
+    otherwise it is unwrapped to an equivalent FITS WCS using
+    `~ndcube.wcs.tools.unwrap_wcs_to_fitswcs`.
+    """
+    if hasattr(wcs, 'wcs'):
+        return wcs
+    from ndcube.wcs.tools import unwrap_wcs_to_fitswcs
+    return unwrap_wcs_to_fitswcs(wcs)[0]
 
 
 class MapPlotter:
@@ -540,7 +561,7 @@ class MapPlotter:
 
             # WCSAxes has unit identifiers on the tick labels, so no need
             # to add unit information to the label
-            ctype = axes.wcs.wcs.ctype
+            ctype = _get_fits_wcs(axes.wcs).wcs.ctype
             axes.coords[0].set_axislabel(axis_labels_from_ctype(ctype[0], None))
             axes.coords[1].set_axislabel(axis_labels_from_ctype(ctype[1], None))
 
@@ -563,7 +584,7 @@ class MapPlotter:
 
         # Disable autoalignment if it is not necessary
         # TODO: revisit tolerance value
-        if autoalign is True and axes.wcs.wcs.compare(self.smap.wcs.wcs, tolerance=0.01):
+        if autoalign is True and _get_fits_wcs(axes.wcs).wcs.compare(self.smap.wcs.wcs, tolerance=0.01):
             autoalign = False
 
         if autoalign in {True, 'image'}:
@@ -689,7 +710,7 @@ class MapPlotter:
             raise TypeError("The axes need to be an instance of WCSAxes. "
                             "To fix this pass set the `projection` keyword "
                             "to this map when creating the axes.")
-        elif warn_different_wcs and not axes.wcs.wcs.compare(self.smap.wcs.wcs, tolerance=0.01):
+        elif warn_different_wcs and not _get_fits_wcs(axes.wcs).wcs.compare(self.smap.wcs.wcs, tolerance=0.01):
             warn_user('The map world coordinate system (WCS) is different from the axes WCS. '
                       'The map data axes may not correctly align with the coordinate axes. '
                       'To automatically transform the data to the coordinate axes, specify '
