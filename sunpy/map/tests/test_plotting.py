@@ -511,3 +511,14 @@ def test_degree_map_wcs_resample(carrington_map):
     # set() (astropy#20417), which is what rebinning does to the map WCS
     rebinned = carrington_map.rebin((2, 2))
     assert u.allclose(rebinned.scale[0], 2 * carrington_map.scale[0])
+
+
+def test_plot_non_fits_wcs_axes(aia171_test_map):
+    # Plotting a map on WCSAxes created with a non-FITS (APE-14) WCS should not
+    # raise.  See https://github.com/sunpy/sunpy/issues/8416
+    ndcube = pytest.importorskip("ndcube")
+    cube = ndcube.NDCube(aia171_test_map.data, aia171_test_map.wcs)[10:, 10:]
+    fig = Figure()
+    ax = fig.add_subplot(projection=cube.wcs)
+    aia171_test_map.plot(axes=ax)
+    aia171_test_map.plot(axes=ax, autoalign=True)
