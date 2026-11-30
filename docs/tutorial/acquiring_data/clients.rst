@@ -2,9 +2,9 @@
 
 .. _sunpy-tutorial-acquiring-data-clients:
 
-****************************
+*****************************
 Overview of Supported Clients
-****************************
+*****************************
 
 ``sunpy`` provides access to numerous remote solar physics data archives and web services through the `sunpy.net` sub-package.
 While most users interact with `~sunpy.net.Fido`—the unified search and retrieval interface—queries are executed under the hood by specific **clients**.
@@ -21,7 +21,7 @@ This page provides a comprehensive reference of all clients supported by `sunpy.
 How Fido Routes Queries to Clients
 ==================================
 
-When you call `~sunpy.net.Fido.search`, ``Fido`` inspects the search attributes you passed (such as `~sunpy.net.attrs.Time`, `~sunpy.net.attrs.Instrument`, or client-specific attributes) and automatically matches them to the appropriate client(s).
+When you call ``Fido.search``, ``Fido`` inspects the search attributes you passed (such as ``a.Time``, ``a.Instrument``, or client-specific attributes) and automatically matches them to the appropriate client(s).
 
 To see all registered clients available in your current installation, you can print ``Fido``:
 
@@ -56,83 +56,83 @@ The following table summarizes the data clients available in ``sunpy.net``:
    * - **VSOClient**
      - `~sunpy.net.vso.VSOClient`
      - Broad repository for solar images and spectral data (SDO, SOHO, STEREO, Hinode, BBSO, Kanzelhöhe, etc.).
-     - `a.Time`, `a.Instrument`, `a.Source`, `a.Provider`, `a.Wavelength`, `a.Physobs`
+     - ``a.Time``, ``a.Instrument``, ``a.Source``, ``a.Provider``, ``a.Wavelength``, ``a.Physobs``
    * - **JSOCClient**
      - `~sunpy.net.jsoc.JSOCClient`
      - Full-cadence SDO (AIA, HMI) data series, cutouts, Dopplergrams, and magnetograms from Stanford JSOC.
-     - `a.Time`, `a.jsoc.Series`, `a.jsoc.Segment`, `a.jsoc.Notify`
+     - ``a.Time``, ``a.jsoc.Series``, ``a.jsoc.Segment``, ``a.jsoc.Notify``
    * - **SOARClient**
      - `~sunpy.net.soar.SOARClient`
      - All remote sensing (EUI, PHI, SPICE, STIX, Metis, SoloHI) and in-situ instruments on ESA/NASA Solar Orbiter.
-     - `a.Time`, `a.Instrument`, `a.Level`, `a.soar.Product`
+     - ``a.Time``, ``a.Instrument``, ``a.Level``, ``a.soar.Product``
    * - **CDAWEBClient**
      - `~sunpy.net.cdaweb.CDAWEBClient`
      - In-situ solar wind, magnetic field, and particle data from NASA CDAWeb (Parker Solar Probe, Wind, ACE, etc.).
-     - `a.Time`, `a.cdaweb.Dataset`
+     - ``a.Time``, ``a.cdaweb.Dataset``
    * - **SOLARNETClient**
      - `~sunpy.net.solarnet.SOLARNETClient`
      - Ground-based high-resolution European solar observations (GREGOR, SST, THEMIS, VTT) via the SOLARNET VO.
-     - `a.Time`, `a.Instrument`, `a.Wavelength`
+     - ``a.Time``, ``a.Instrument``, ``a.Wavelength``
    * - **XRSClient** / **GOESClient**
      - `~sunpy.net.dataretriever.XRSClient`
      - GOES X-ray Sensor (XRS) solar soft X-ray flux time series (Level 1, Level 2, netCDF & FITS archives).
-     - `a.Time`, `a.Instrument('xrs')`
+     - ``a.Time``, ``a.Instrument('xrs')``
    * - **SUVIClient**
      - `~sunpy.net.dataretriever.SUVIClient`
      - GOES-R series (GOES-16, 17, 18, 19) Solar Ultraviolet Imager full-disk EUV imagery.
-     - `a.Time`, `a.Instrument('suvi')`, `a.Wavelength`
+     - ``a.Time``, ``a.Instrument('suvi')``, ``a.Wavelength``
    * - **EVEClient**
      - `~sunpy.net.dataretriever.EVEClient`
      - SDO/EVE Level 0CS Extreme Ultraviolet Variability Experiment irradiance data.
-     - `a.Time`, `a.Instrument('eve')`, `a.Level`
+     - ``a.Time``, ``a.Instrument('eve')``, ``a.Level``
    * - **GBMClient**
      - `~sunpy.net.dataretriever.GBMClient`
      - Fermi Gamma-Ray Burst Monitor (GBM) solar flare observations and lightcurves.
-     - `a.Time`, `a.Instrument('gbm')`
+     - ``a.Time``, ``a.Instrument('gbm')``
    * - **LYRAClient**
      - `~sunpy.net.dataretriever.LYRAClient`
      - PROBA2/LYRA solar ultraviolet radiometer irradiance time series.
-     - `a.Time`, `a.Instrument('lyra')`, `a.Level`
+     - ``a.Time``, ``a.Instrument('lyra')``, ``a.Level``
    * - **NoRHClient**
      - `~sunpy.net.dataretriever.NoRHClient`
      - Nobeyama RadioHeliograph averaged correlation radio flux time series (17 GHz & 34 GHz).
-     - `a.Time`, `a.Instrument('norh')`, `a.Wavelength`
+     - ``a.Time``, ``a.Instrument('norh')``, ``a.Wavelength``
    * - **RHESSIClient**
      - `~sunpy.net.dataretriever.RHESSIClient`
      - RHESSI observing summary time series and flare catalogs.
-     - `a.Time`, `a.Instrument('rhessi')`
+     - ``a.Time``, ``a.Instrument('rhessi')``
    * - **GONGClient**
      - `~sunpy.net.dataretriever.GONGClient`
      - National Solar Observatory GONG synoptic magnetogram products.
-     - `a.Time`, `a.Instrument('gong')`, `a.Physobs`
+     - ``a.Time``, ``a.Instrument('gong')``, ``a.Physobs``
    * - **ADAPTClient**
      - `~sunpy.net.dataretriever.ADAPTClient`
      - NSO Air Force Data Assimilation Photospheric Flux Transport (ADAPT) magnetogram models.
-     - `a.Time`, `a.Instrument('adapt')`
+     - ``a.Time``, ``a.Instrument('adapt')``
    * - **AIASynopsisClient**
      - `~sunpy.net.dataretriever.AIASynopsisClient`
      - AIA synoptic full-disk images from JSOC (accessible without email registration).
-     - `a.Time`, `a.Instrument('aia')`, `a.Wavelength`
+     - ``a.Time``, ``a.Instrument('aia')``, ``a.Wavelength``
    * - **NOAAIndicesClient**
      - `~sunpy.net.dataretriever.NOAAIndicesClient`
      - NOAA Space Weather Prediction Center (SWPC) solar cycle indices (sunspot numbers, 10.7 cm radio flux).
-     - `a.Time`, `a.Instrument('noaa-indices')`
+     - ``a.Time``, ``a.Instrument('noaa-indices')``
    * - **NOAAPredictClient**
      - `~sunpy.net.dataretriever.NOAAPredictClient`
      - NOAA SWPC predicted solar cycle sunspot numbers and radio flux.
-     - `a.Time`, `a.Instrument('noaa-predict')`
+     - ``a.Time``, ``a.Instrument('noaa-predict')``
    * - **SRSClient**
      - `~sunpy.net.dataretriever.SRSClient`
      - NOAA SWPC Solar Region Summary (SRS) reports describing active regions and sunspot groups.
-     - `a.Time`, `a.Instrument('srs-table')`
+     - ``a.Time``, ``a.Instrument('srs-table')``
    * - **HEKClient**
      - `~sunpy.net.hek.HEKClient`
      - Heliophysics Event Knowledgebase (HEK) feature and event reports (flares, coronal holes, CMEs).
-     - `a.Time`, `a.hek.EventType`
+     - ``a.Time``, ``a.hek.EventType``
    * - **HECClient**
      - `~sunpy.net.helio.HECClient`
      - HELIO Web Services Event Catalogue search.
-     - `a.Time`, `a.helio.TableName`
+     - ``a.Time``, ``a.helio.TableName``
 
 Detailed Client Guides
 ======================
@@ -268,7 +268,7 @@ Tips for Querying Clients with Fido
    If a general query like ``Fido.search(a.Time(...), a.Instrument.aia)`` returns results from both VSO and another provider and you wish to restrict results to a specific client, you can filter by provider or use client-specific attributes.
 
 3. **Downloading Your Search Results:**
-   Once you have inspected your search results, download them using `~sunpy.net.Fido.fetch`:
+   Once you have inspected your search results, download them using ``Fido.fetch``:
 
    .. code-block:: python
 
