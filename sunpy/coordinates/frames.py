@@ -142,28 +142,12 @@ class SunPyBaseCoordinateFrame(BaseCoordinateFrame):
         tag = f"!{cls_name}"
 
         def representer(dumper, obj):
-            if hasattr(obj, "info") and hasattr(obj.info, "_represent_as_dict"):
-                mapping = obj.info._represent_as_dict()
-            else:
-                # Fallback for astropy < 7.0 where BaseCoordinateFrame did not have .info
-                mapping = {c: getattr(obj, c) for c in obj.representation_component_names}
-                for attr in obj.frame_attributes:
-                    mapping[attr] = getattr(obj, attr)
-                if hasattr(obj.representation_type, 'name'):
-                    mapping['representation_type'] = obj.representation_type.name
-                elif hasattr(obj.representation_type, 'get_name'):
-                    mapping['representation_type'] = obj.representation_type.get_name()
-                else:
-                    mapping['representation_type'] = obj.representation_type.__name__
+            mapping = obj.info._represent_as_dict()
             return dumper.represent_mapping(tag, mapping)
 
         def constructor(loader, node):
             mapping = loader.construct_mapping(node)
-            if hasattr(cls, "info") and hasattr(cls.info, "_construct_from_dict"):
-                return cls.info._construct_from_dict(mapping)
-            else:
-                # Fallback for astropy < 7.0
-                return cls(**mapping)
+            return cls.info._construct_from_dict(mapping)
 
         AstropyDumper.add_multi_representer(cls, representer)
         AstropyLoader.add_constructor(tag, constructor)
