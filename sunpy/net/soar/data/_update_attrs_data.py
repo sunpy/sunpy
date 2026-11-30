@@ -3,7 +3,7 @@ import pathlib
 
 from astroquery.utils.tap.core import TapPlus
 
-soar = TapPlus(url="http://soar.esac.esa.int/soar-sl-tap/tap")
+soar = TapPlus(url="https://soar.esac.esa.int/soar-sl-tap/tap")
 
 
 __all__ = ["update_soar_attr_data"]
@@ -24,7 +24,7 @@ def get_cdf_descriptors():
 def get_fits_descriptors():
     # Get data descriptors for FITS files
     print("Updating FITS descriptors...")
-    soar = TapPlus(url="http://soar.esac.esa.int/soar-sl-tap/tap")
+    soar = TapPlus(url="https://soar.esac.esa.int/soar-sl-tap/tap")
     job = soar.launch_job("select * from soar.fits_dataset")
     res = job.get_results()
     descriptors = {}
@@ -43,7 +43,7 @@ def get_all_descriptors():
 
 def get_all_instruments():
     # Get the unique instrument names
-    SOAR = TapPlus(url="http://soar.esac.esa.int/soar-sl-tap/tap")
+    SOAR = TapPlus(url="https://soar.esac.esa.int/soar-sl-tap/tap")
     job = SOAR.launch_job("select * from soar.instrument")
     res = job.get_results()
 
@@ -95,7 +95,7 @@ def get_all_sensors():
 def get_all_soops():
     # Get the unique soop names
     print("Updating SOOP descriptors...")
-    SOAR = TapPlus(url="http://soar.esac.esa.int/soar-sl-tap/tap")
+    SOAR = TapPlus(url="https://soar.esac.esa.int/soar-sl-tap/tap")
     job = SOAR.launch_job("select * from soar.soop")
     res = job.get_results()
 
