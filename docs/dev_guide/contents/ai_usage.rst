@@ -58,7 +58,7 @@ If your pull request has been closed in this way, please join the `SunPy new con
 A maintainer will then take a look and, if the contribution follows this policy, reopen your pull request.
 You are also welcome, and encouraged, to introduce yourself, or to open an issue to discuss your idea, *before* opening a pull request.
 
-Once you have had a pull request merged in the SunPy GitHub organization, you will be added to our contributor allowlist (updated weekly) and your future pull requests will not be closed automatically.
+Once you have had 3 pull request merged in the SunPy GitHub organization, you will be added to our contributor allowlist (updated weekly) and your future pull requests will not be closed automatically.
 Members of the SunPy organization, and contributors already known to the community, are not affected.
 
 Responsible Uses of AI
