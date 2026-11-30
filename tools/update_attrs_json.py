@@ -1,6 +1,6 @@
 #!/bin/env python
-import sys
 import logging
+import sys
 
 import sunpy
 from sunpy.net.cdaweb.helpers import _update_cdaweb_dataset_data
