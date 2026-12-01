@@ -1,6 +1,6 @@
 {
   "template": "https://github.com/sunpy/package-template",
-  "commit": "7cc247fd6e2dc3853f770c33eba712857363f14f",
+  "commit": "5ab858d969e2fae322b70ba0aa4e69f9b99b8aa3",
   "checkout": null,
   "context": {
     "cookiecutter": {
@@ -27,6 +27,7 @@
       "matrix_room_id": "!JYqfIVJjWANcHnfktY:cadair.com",
       "extra_ci_jobs": "online,threading",
       "use_sunpy_pr_template": "y",
+      "oldestdeps_uv_resolution": "lowest",
       "_sphinx_theme": "sunpy",
       "_parent_project": "",
       "_install_requires": "",
@@ -36,7 +37,7 @@
         ".github/workflows/zizmor.yml"
       ],
       "_template": "https://github.com/sunpy/package-template",
-      "_commit": "7cc247fd6e2dc3853f770c33eba712857363f14f"
+      "_commit": "5ab858d969e2fae322b70ba0aa4e69f9b99b8aa3"
     }
   },
   "directory": null

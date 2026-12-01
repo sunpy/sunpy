@@ -122,10 +122,20 @@ asdf-tests = [
   "sunpy[asdf]",
   # We can only install this plugin when we have the asdf extra installed
   "pytest-asdf-plugin>=0.1.1",
+<<<<<<<
 ]
 # This extra allows you to run all tests
 tests = [
   "sunpy[all,s3,tests-only,asdf-tests,jupyter]",
+=======
+
+[project.optional-dependencies]
+tests = [
+  "pytest>=8.3.0",
+  "pytest-doctestplus>=1.7.1",
+  "pytest-cov>=5.0.0",
+  "pytest-xdist>=3.6.1",
+>>>>>>>
 ]
 docs = [
   "sunpy[all]",
@@ -277,3 +287,10 @@ RF101 = "ruff extended linting option disabled, enable to use bugbear"
   directory = "trivial"
   name = "Internal Changes"
   showcontent = true
+
+[tool.uv]
+# These are indirect dependencies which are incompatible with the oldestdeps job.
+# Each time you do a dependency update this list should be re-evaluated.
+constraint-dependencies = [
+  # "zarr>=2.15.0",  # reproject
+]
