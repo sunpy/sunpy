@@ -1,0 +1,1 @@
+Parameterize SQL queries in `~sunpy.data.data_manager.storage.SqliteStorage.find_by_key` and `~sunpy.data.data_manager.storage.SqliteStorage.delete_by_key` to prevent SQL injection and syntax errors from values containing double quotes.

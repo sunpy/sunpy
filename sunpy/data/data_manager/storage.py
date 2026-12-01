@@ -153,8 +153,9 @@ class SqliteStorage(StorageProviderBase):
             raise KeyError
         with self.connection() as conn:
             cursor = conn.cursor()
+            # Parameterize value to prevent SQL injection and syntax errors from quotes
             cursor.execute(f'''SELECT * FROM {self._table_name}
-                                      WHERE {key}="{value}"''')
+                                      WHERE {key}=?''', (value,))
             row = cursor.fetchone()
             if row:
                 return dict(zip(self.COLUMN_NAMES, row))
@@ -166,7 +167,7 @@ class SqliteStorage(StorageProviderBase):
         with self.connection(commit=True) as conn:
             cursor = conn.cursor()
             cursor.execute(f'''DELETE FROM {self._table_name}
-                                      WHERE {key}="{value}"''')
+                                      WHERE {key}=?''', (value,))
 
     def store(self, details):
         values = [details[k] for k in self.COLUMN_NAMES]

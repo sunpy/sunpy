@@ -41,3 +41,21 @@ def test_delete(sqlstorage):
     sqlstorage.delete_by_key('file_hash', 'hash1')
     details = sqlstorage.find_by_key('file_hash', 'hash1')
     assert details is None
+
+
+def test_special_characters_and_sql_injection(sqlstorage):
+    payload = '" OR "1"="1'
+    assert sqlstorage.find_by_key('url', payload) is None
+    sqlstorage.delete_by_key('url', payload)
+    assert sqlstorage.find_by_key('file_hash', 'hash1') is not None
+
+    quoted_details = {
+        'file_hash': 'hash_quoted',
+        'file_path': '/tmp/test_"file"',
+        'url': 'https://example.com/"quoted"',
+        'time': '2026-01-01T00:00:00',
+    }
+    sqlstorage.store(quoted_details)
+    assert sqlstorage.find_by_key('url', quoted_details['url']) == quoted_details
+    sqlstorage.delete_by_key('url', quoted_details['url'])
+    assert sqlstorage.find_by_key('file_hash', 'hash_quoted') is None
