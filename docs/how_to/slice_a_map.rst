@@ -37,6 +37,10 @@ Indices follow array order, ``map[rows, columns]``. World coordinates use the op
 
 The slice includes any mask and uncertainty associated with the data.
 
+As with a NumPy array, a slice is a view of the original map, not a copy.
+Changing ``cutout.data`` also changes ``aia_map.data``.
+To get an independent map, use ``copy.deepcopy(cutout)``.
+
 Slicing cannot reduce a map's number of dimensions, so using an integer index raises an error.
 Use a slice of length one instead.
 

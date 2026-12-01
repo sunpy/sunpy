@@ -110,7 +110,7 @@ The plot shows the tilted rectangle and the pixel bounding boxes:
 
 The grey polygon is the requested region. The red markers show the supplied ``bl`` and ``tr`` coordinates; the open markers show ``br`` and ``tl``, the two corners derived by :meth:`~sunpy.map.GenericMap.submap`.
 
-The out from :meth:`~ndcube.NDCube.crop` is a narrow strip because the supplied diagonal runs steeply across the pixel grid.
+The output from :meth:`~ndcube.NDCube.crop` is a narrow strip because the supplied diagonal runs steeply across the pixel grid.
 The submap, whose bounds include the points from the other diagonal, extends the region horizontally.
 Both cutouts have the same height because the supplied diagonal already spans the full height.
 
@@ -120,9 +120,18 @@ Which one to use
 Use :meth:`~sunpy.map.GenericMap.submap` when you want to cut out the full rectangle on the sky defined by two opposite corners.
 It includes that world-coordinate region regardless of the map's rotation, though the pixel cutout may extend beyond it.
 
-``crop`` is more flexible, use :meth:`~ndcube.NDCube.crop` when you need to include a set of any length of coordinates, such as a series of features, without implying the other corners of a rectangle when using 2.
-You can also always pass all four world-coordinate corners to define the rectangle explicitly with ``crop``.
+Use :meth:`~ndcube.NDCube.crop` when you have more than two coordinates, such as the positions of several features, or when you don't want two coordinates to be treated as the corners of a rectangle.
+You can also pass all four corners of a world-coordinate rectangle to ``crop`` to define it explicitly.
+To crop with `~astropy.units.Quantity` values instead of coordinate objects, use :meth:`~ndcube.NDCube.crop_by_values`.
 
+Copies and views
+================
+
+:meth:`~sunpy.map.GenericMap.submap` copies the data, mask and uncertainty by default.
+Pass ``copy=False`` to get a view instead, which is faster and uses less memory.
+
+:meth:`~ndcube.NDCube.crop` always returns a view, as slicing a map does.
+Changing the data of a view also changes the original map.
 
 Summary
 =======
