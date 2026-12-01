@@ -1,6 +1,6 @@
 {
   "template": "https://github.com/sunpy/package-template",
-  "commit": "5ab858d969e2fae322b70ba0aa4e69f9b99b8aa3",
+  "commit": "34bd7c3617c9ef005f372e78a512f3c5ce6e3724",
   "checkout": null,
   "context": {
     "cookiecutter": {
@@ -37,7 +37,7 @@
         ".github/workflows/zizmor.yml"
       ],
       "_template": "https://github.com/sunpy/package-template",
-      "_commit": "5ab858d969e2fae322b70ba0aa4e69f9b99b8aa3"
+      "_commit": "34bd7c3617c9ef005f372e78a512f3c5ce6e3724"
     }
   },
   "directory": null
