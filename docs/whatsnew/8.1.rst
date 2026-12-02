@@ -188,6 +188,6 @@ The following are deprecated and will be removed in a future release:
 * ``GenericMap.dimensions`` is deprecated in favor of `~sunpy.map.GenericMap.shape`. ``shape`` is a plain tuple in (row, column) order, while ``dimensions`` used (x, y) order and pixel units, so swap the two values when converting between them.
 * ``GenericMap.dtype`` and ``GenericMap.ndim`` are deprecated. Use ``GenericMap.data.dtype`` and ``GenericMap.data.ndim`` instead.
 * ``GenericMap.min``, ``max``, ``mean`` and ``std`` are deprecated. These ignored NaN values, so use `numpy.nanmin`, `numpy.nanmax`, `numpy.nanmean` and `numpy.nanstd` on ``GenericMap.data`` to get the same results.
-* ``GenericMap.pixel_to_world`` and ``GenericMap.world_to_pixel`` are deprecated in favor of the equivalent methods on ``GenericMap.wcs``. These take and return plain numbers, not pixel quantities.
+* ``GenericMap.pixel_to_world`` and ``GenericMap.world_to_pixel`` are deprecated in favor of the equivalent methods on ``GenericMap.wcs``. These take and return plain numbers for pixel coordinates not quantities in pixel units.
 * Creating a map class directly with the old ``MyMap(data, header)`` signature is deprecated. Use ``MyMap(data, meta=header)``, or better, the ``sunpy.map.Map`` factory.
 * ``sunpy.util.decorators.check_arithmetic_compatibility`` is deprecated. Map arithmetic is now inherited from `ndcube.NDCube`, which checks its own operands.

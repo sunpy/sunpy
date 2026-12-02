@@ -1,7 +1,7 @@
 """
-=================
-Creating a submap
-=================
+===============================
+Cropping a Map from a Rectangle
+===============================
 
 How to cut a rectangular region from a map using
 :meth:`~sunpy.map.GenericMap.submap`.

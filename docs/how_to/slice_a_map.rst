@@ -1,8 +1,8 @@
 .. _sunpy-how-to-slice-a-map:
 
-*****************************
+************************
 Slice a `~sunpy.map.Map`
-*****************************
+************************
 
 A `~sunpy.map.Map` can be sliced using array indices.
 Slicing returns a new map of the same type, with metadata that describes the selected region so it plots and transforms correctly on its own.
@@ -24,7 +24,7 @@ Indices follow array order, ``map[rows, columns]``. World coordinates use the op
     aia_map = sunpy.map.Map(sunpy.data.sample.AIA_304_IMAGE)
     cutout = aia_map[260:460, 680:880]
 
-    fig = plt.figure(figsize=(10, 5))
+    fig = plt.figure(figsize=(10, 5), layout='constrained')
 
     ax1 = fig.add_subplot(121, projection=aia_map)
     aia_map.plot(axes=ax1, clip_interval=(1, 99.99)*u.percent)

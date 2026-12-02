@@ -4,9 +4,9 @@ Cropping a Map
 ================
 
 How to crop a map around world coordinates with
-:meth:`~ndcube.NDCube.crop`.
+:meth:`~.GenericMap.crop`.
 
-:meth:`~ndcube.NDCube.crop` returns the smallest pixel rectangle containing the
+:meth:`~.GenericMap.crop` returns the smallest pixel rectangle containing the
 coordinates you provide. Unlike :meth:`~sunpy.map.GenericMap.submap`, it does
 not treat two coordinates as opposite corners of a rectangle, and it accepts
 any number of coordinates. For a comparison of the methods, see
