@@ -11,6 +11,7 @@ If you're starting fresh you might want to check out the :ref:`sunpy-tutorial-in
 .. toctree::
    :maxdepth: 1
 
+   convert_map_units
    coord_components
    create_a_map
    create_coords
@@ -52,6 +53,8 @@ For more complete code examples, see the how-to guides above.
      - ``my_map[260:460, 680:880]``
    * - access the underlying data array of a map
      - `my_map.data <sunpy.map.GenericMap.data>`
+   * - convert the units of a map's data
+     - `my_map.to(u.T) <ndcube.NDCube.to>`
    * - access the map metadata
      - `my_map.meta <sunpy.map.GenericMap.meta>`
    * - make a copy of the map data array
