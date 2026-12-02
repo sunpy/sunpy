@@ -637,7 +637,9 @@
             "affiliation": "Leibniz Institute for Astrophysics Potsdam"
         },
         {
-            "name": "Pragyaan Gaur"
+            "name": "Pragyaan Gaur",
+            "orcid": "0009-0009-4037-2478",
+            "affiliation": "National Institute of Technology Agartala"
         },
         {
             "name": "Priyank Lodha"
@@ -685,7 +687,9 @@
             "name": "Bernhard M. Wiedemann"
         },
         {
-            "name": "Bhuvan Somisetty"
+            "name": "Bhuvan Somisetty",
+            "orcid": "0009-0003-1932-1277",
+            "affiliation": "Polaris School of Technology"
         },
         {
             "name": "Carlos Molina",
@@ -857,7 +861,9 @@
             "name": "Igor Babuschkin"
         },
         {
-            "name": "Ingo Michaelis"
+            "name": "Ingo Michaelis",
+            "orcid": "0000-0001-9741-4063",
+            "affiliation": "GFZ Helmholtz Centre for Geosciences"
         },
         {
             "name": "James Calixto"
@@ -877,7 +883,9 @@
             "affiliation": "University of Massachusetts Amherst"
         },
         {
-            "name": "Karl Hill"
+            "name": "Karl M. Hill",
+            "orcid": "0009-0002-6847-3368",
+            "affiliation": "Jacobs, Chantilly, VA, USA"
         },
         {
             "name": "Kaustubh Chaudhari",
@@ -991,7 +999,8 @@
             "affiliation": "International Institute of Information Technology, Hyderabad"
         },
         {
-            "name": "Shawn Polson"
+            "name": "Shawn Polson",
+            "orcid": "0000-0003-0619-5745"
         },
         {
             "name": "Shubham Jain"
