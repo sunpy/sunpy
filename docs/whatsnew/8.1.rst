@@ -57,14 +57,12 @@ Any mask and uncertainty are sliced too.
 A slice cannot remove a dimension: use ``aia[100:101, :]`` rather than ``aia[100, :]``.
 See :ref:`sunpy-how-to-slice-a-map` for more.
 
-Cropping maps with world coordinates
-------------------------------------
+Cropping a map around a set of points
+-------------------------------------
 
-Maps can now also be cropped using world coordinates with `~sunpy.map.GenericMap.crop`, alongside the existing `~sunpy.map.GenericMap.submap` method.
-Both methods return a rectangular block of pixels, but interpret the input coordinates differently.
-
-`~sunpy.map.GenericMap.submap` interprets two coordinates as opposite corners of a rectangle in world coordinates and returns the smallest pixel rectangle containing it.
-`~sunpy.map.GenericMap.crop` instead returns the smallest pixel rectangle containing the supplied coordinates. It accepts any number of coordinates.
+The new `~sunpy.map.GenericMap.crop` method cuts out the smallest block of pixels that contains every coordinate you give it.
+Unlike `~sunpy.map.GenericMap.submap`, which takes the two corners of a rectangle, ``crop`` accepts any number of points.
+This means you can crop a map around an outline, such as a contour or the boundary of a feature from the HEK, without working out its corners first:
 
 .. code-block:: python
 
@@ -142,12 +140,15 @@ Use ``WCS(header, preserve_units=True)`` instead.
 More operations keep uncertainties and masks
 --------------------------------------------
 
-More map operations now keep the uncertainty and mask of the original map:
+More map operations now keep the uncertainty and mask of the original map.
+Whether an operation keeps them depends on what it does to the pixels:
 
-* Slicing, `~sunpy.map.GenericMap.crop` and `~sunpy.map.GenericMap.submap` keep them.
+* Selecting pixels, by slicing, `~sunpy.map.GenericMap.crop` or `~sunpy.map.GenericMap.submap`, keeps them.
 * Arithmetic with numbers, arrays or quantities keeps the mask and propagates the uncertainty. For example, ``map * 2`` doubles the uncertainty.
-* `~sunpy.map.GenericMap.rebin` drops the uncertainty unless you pass ``propagate_uncertainties=True``.
-* `~sunpy.map.GenericMap.superpixel`, `~sunpy.map.GenericMap.rotate`, `~sunpy.map.GenericMap.resample`, `~sunpy.map.GenericMap.reproject_to` and `~sunpy.physics.differential_rotation.differential_rotate` still drop them, as they no longer describe the transformed data.
+* Combining pixels with `~sunpy.map.GenericMap.rebin` or `~sunpy.map.GenericMap.superpixel` combines the mask too. ``rebin`` drops the uncertainty unless you pass ``propagate_uncertainties=True``, and ``superpixel`` always drops it.
+* Interpolating with `~sunpy.map.GenericMap.rotate`, `~sunpy.map.GenericMap.resample`, `~sunpy.map.GenericMap.reproject_to` or `~sunpy.physics.differential_rotation.differential_rotate` drops them, as they no longer describe the transformed data.
+
+:ref:`map-operations` has a table showing what every map method does with the mask, uncertainty and metadata, and which methods return a view of the original map.
 
 Arithmetic between two maps is still not supported, because sunpy cannot assume that two maps cover the same pixels on the Sun.
 If you know they do, combine one map with the data of the other with `~ndcube.NDCube.to_nddata`, which also propagates the uncertainties:
@@ -185,7 +186,7 @@ Deprecations in ``sunpy.map``
 
 The following are deprecated and will be removed in a future release:
 
-* ``GenericMap.dimensions`` is deprecated in favor of `~sunpy.map.GenericMap.shape`. ``shape`` is a plain tuple in (row, column) order, while ``dimensions`` used (x, y) order and pixel units, so swap the two values when converting between them.
+* ``GenericMap.pixel_to_world`` and ``GenericMap.world_to_pixel`` are deprecated in favor of the equivalent methods on ``GenericMap.wcs``. These take and return plain numbers for pixel coordinates not quantities in pixel units.
 * ``GenericMap.dtype`` and ``GenericMap.ndim`` are deprecated. Use ``GenericMap.data.dtype`` and ``GenericMap.data.ndim`` instead.
 * ``GenericMap.min``, ``max``, ``mean`` and ``std`` are deprecated. These ignored NaN values, so use `numpy.nanmin`, `numpy.nanmax`, `numpy.nanmean` and `numpy.nanstd` on ``GenericMap.data`` to get the same results.
 * ``GenericMap.pixel_to_world`` and ``GenericMap.world_to_pixel`` are deprecated in favor of the equivalent methods on ``GenericMap.wcs``. These take and return plain numbers for pixel coordinates not quantities in pixel units.

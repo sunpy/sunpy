@@ -1,0 +1,1 @@
+Added a table to the `sunpy.map` reference (:ref:`map-operations`) showing how each `~sunpy.map.GenericMap` method handles the mask, uncertainty and metadata, and which methods return a view of the original map.
