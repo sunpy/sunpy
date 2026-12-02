@@ -1049,8 +1049,8 @@ Internal Changes
   spelling fixes throughout the package. (`#6574 <https://github.com/sunpy/sunpy/pull/6574>`__)
 
 
-v4.0.0 (2022-05-06)
-===================
+4.0.0 (2022-05-06)
+==================
 
 Breaking Changes
 ----------------
