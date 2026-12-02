@@ -8,7 +8,7 @@ from astropy.visualization import wcsaxes
 
 from sunpy.coordinates import HeliographicCarrington, HeliographicStonyhurst
 
-__all__ = ["is_wcsaxes", "gca_wcs", "get_world_transform",
+__all__ = ["is_wcsaxes", "gca_wcs", "compare_wcs", "get_world_transform",
            "default_wcs_grid", "wcsaxes_heliographic_overlay"]
 
 
@@ -28,6 +28,34 @@ def is_wcsaxes(axes):
         Result of the test.
     """
     return isinstance(axes, wcsaxes.WCSAxes)
+
+
+def compare_wcs(axes_wcs, wcs):
+    """
+    Compare the WCS of a set of axes with another WCS.
+
+    The comparison uses the FITS-WCS machinery, so it can be performed
+    only if the axes WCS is a FITS WCS. That is the case for most
+    WCSAxes, but not for axes backed by a non-FITS APE-14 WCS (e.g.
+    `~astropy.wcs.wcsapi.SlicedLowLevelWCS`).
+
+    Parameters
+    ----------
+    axes_wcs : `~astropy.wcs.wcsapi.BaseLowLevelWCS`
+        The WCS of the axes (e.g. ``axes.wcs``).
+    wcs : `astropy.wcs.WCS`
+        The low-level WCS to compare with the axes WCS.
+
+    Returns
+    -------
+    `bool` or `None`
+        `True` if the two WCS are the same (within a tolerance) and
+        `False` if they are different. `None` if the axes WCS is not a
+        FITS WCS, so the comparison cannot be performed.
+    """
+    if not hasattr(axes_wcs, "wcs"):
+        return None
+    return axes_wcs.wcs.compare(wcs, tolerance=0.01)
 
 
 def gca_wcs(wcs, fig=None, slices=None):
