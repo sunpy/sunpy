@@ -37,6 +37,10 @@
       "Andor Zyla-4.2(VSC-02594) CCD Camera"
     ],
     [
+      "ASPIICS",
+      "None"
+    ],
+    [
       "B",
       ""
     ],
@@ -446,7 +450,7 @@
     ],
     [
       "VLD",
-      "Visible Light Detector"
+      ""
     ],
     [
       "WAP",
@@ -477,6 +481,14 @@
     [
       "AIA",
       "Atmospheric Imaging Assembly"
+    ],
+    [
+      "AIA synoptic map",
+      "None"
+    ],
+    [
+      "ASPIICS",
+      "None"
     ],
     [
       "BCS",
@@ -531,12 +543,28 @@
       "None"
     ],
     [
+      "Cryo-NIRSP",
+      "None"
+    ],
+    [
+      "Cryo-NIRSP-CI",
+      "None"
+    ],
+    [
+      "DL-NIRSP",
+      "None"
+    ],
+    [
       "EIS",
       "EUV Imaging Spectrometer"
     ],
     [
       "EIT",
       "Extreme ultraviolet Imaging Telescope"
+    ],
+    [
+      "EIT synoptic map",
+      "None"
     ],
     [
       "ERNE",
@@ -573,6 +601,10 @@
     [
       "HMI",
       "Helioseismic and Magnetic Imager"
+    ],
+    [
+      "HMI synoptic map",
+      "None"
     ],
     [
       "HXECLIPSE",
@@ -847,8 +879,16 @@
       "Very High Angular Resolution Ultraviolet Telescope (2014 flight)"
     ],
     [
+      "VBI",
+      "None"
+    ],
+    [
       "VIRGO",
       "Variability of Solar Irradiance and Gravity Oscillations"
+    ],
+    [
+      "ViSP",
+      "None"
     ],
     [
       "WBS",
@@ -1041,6 +1081,10 @@
       "Hairou Solar Observing Station, Chines Academy of Science, Beijing, China"
     ],
     [
+      "IAS",
+      "Institut d'Astrophysique Spatial"
+    ],
+    [
       "INAF-OACT",
       "Istituto Nazionale di Astrofisica, Osservatorio Astrofisico di Catania"
     ],
@@ -1135,6 +1179,10 @@
       "Chromospheric LAyer SpectroPolarimeter 2"
     ],
     [
+      "DKIST",
+      "None"
+    ],
+    [
       "EUNIS",
       "Extreme Ultraviolet Normal-incidence Spectrograph"
     ],
@@ -1219,6 +1267,10 @@
       "Mees CCD Imaging Spectrograph"
     ],
     [
+      "MEDOC",
+      "MEDOC"
+    ],
+    [
       "MINXSS1",
       "Miniature X-Ray Solar Spectrometer Cubesat #1"
     ],
@@ -1253,6 +1305,10 @@
     [
       "PROBA2",
       "PRoject for Onboard Autonomy"
+    ],
+    [
+      "PROBA3",
+      "None"
     ],
     [
       "PSP",

@@ -1,4 +1,6 @@
 #!/bin/env python
+import logging
+import sys
 
 import sunpy
 from sunpy.net.cdaweb.helpers import _update_cdaweb_dataset_data
@@ -7,21 +9,29 @@ from sunpy.net.soar import SOARClient
 from sunpy.net.solarnet import SOLARNETClient
 from sunpy.net.vso import VSOClient
 
-print(f"Updating the attrs json files using sunpy {sunpy.__version__}...")
+logger = logging.Logger(__name__)
+logger.setLevel(logging.DEBUG)
 
-print("Updating VSO json...")
-VSOClient._update_vso_data()
+handler = logging.StreamHandler(sys.stdout)
+handler.setFormatter(logging.Formatter("%(message)s"))  # per-handler!
+logger.addHandler(handler)
 
-print("Updating JSOC json...\nThis may take some time...")
-JSOCClient._update_jsoc_data()
+logger.info(f"Updating the attrs json files using sunpy {sunpy.__version__}...")
 
-print("Updating SOLARNET json...\nThis may take some time...")
-SOLARNETClient._update_solarnet_data()
 
-print("Updating CDAWeb json...\nThis may take some time...")
-_update_cdaweb_dataset_data()
+update_functions = {
+    "VSO": VSOClient._update_vso_data,
+    "JSOC": JSOCClient._update_jsoc_data,
+    "SOAR": SOARClient._update_soar_data,
+    "SOLARNET": SOLARNETClient._update_solarnet_data,
+    "CDAWeb": _update_cdaweb_dataset_data,
+}
 
-print("Updating SOAR json...\nThis may take some time...")
-SOARClient._update_soar_data()
+for name, update_func in update_functions.items():
+    try:
+        logger.info(f"Updating {name} json...")
+        update_func()
+    except Exception:
+        logger.exception(f"Failed to update {name}")
 
-print("Done. Don't forget to update the doctests.")
+logger.info("Done. Don't forget to update the doctests.")
