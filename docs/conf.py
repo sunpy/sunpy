@@ -372,7 +372,7 @@ else:
 
 # JSOC email os env
 # see https://github.com/sunpy/sunpy/wiki/Home:-JSOC
-os.environ["JSOC_EMAIL"] = "jsoc@sunpy.org"
+os.environ["JSOC_EMAIL"] = os.environ.get("SUNPY_TESTS_JSOC_EMAIL", "jsoc@sunpy.org")
 sphinx_gallery_conf = {
     'backreferences_dir': os.path.join('generated', 'modules'),
     'filename_pattern': '^((?!skip_).)*$',
