@@ -203,13 +203,13 @@ use_extension_helpers = "true"
   enabled = true
 
   [tool.gilesbot.circleci_artifacts.figure_report]
-  url = ".tmp/py312-figure/figure_test_images/fig_comparison.html"
-  message = "Click details to see the figure test comparisons, for py312-figure."
+  url = ".tmp/py314-figure/figure_test_images/fig_comparison.html"
+  message = "Click details to see the figure test comparisons, for py314-figure."
   report_on_fail = true
 
   [tool.gilesbot.circleci_artifacts.figure_report_devdeps]
-  url = ".tmp/py312-figure-devdeps/figure_test_images/fig_comparison.html"
-  message = "Click details to see the figure test comparisons for py312-figure-devdeps."
+  url = ".tmp/py314-figure-devdeps/figure_test_images/fig_comparison.html"
+  message = "Click details to see the figure test comparisons for py314-figure-devdeps."
   report_on_fail = true
 
   [tool.gilesbot.pull_requests]
