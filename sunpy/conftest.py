@@ -38,7 +38,7 @@ console_logger.setLevel('INFO')
 @pytest.fixture
 def jsoc_test_email():
     # See https://github.com/sunpy/sunpy/wiki/Home:-JSOC
-    return "jsoc@sunpy.org"
+    return os.environ.get("SUNPY_TESTS_JSOC_EMAIL", "jsoc@sunpy.org")
 
 
 @pytest.fixture(scope='session', autouse=True)
