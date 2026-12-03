@@ -4,20 +4,191 @@
 What's New in sunpy 8.1?
 ************************
 
-The SunPy Project is pleased to announce the 8.1 release of the ``sunpy`` core package.
+The SunPy Project is pleased to announce version 8.1 of the ``sunpy`` core package.
 
-On this page, you can read about some of the big changes in this release.
+This page highlights some of the major changes in this release.
 
 .. contents::
     :local:
     :depth: 1
 
-``sunpy`` 8.1 also includes a large number of smaller improvements and bug fixes, which are described in the :ref:`changelog`.
+Version 8.1 also includes many smaller improvements and bug fixes, described in the :ref:`changelog`.
 
 
 Updates to minimum dependencies
 ===============================
 
-The minimum required versions of the following packages have been updated:
+The minimum required versions of these packages have been updated:
 
-  - Update this when it happens
+  - astropy 7.2.3
+  - ndcube 2.4.3
+
+
+``Map`` is now built on ``ndcube``
+==================================
+
+`~sunpy.map.GenericMap` now inherits from `ndcube.NDCube` instead of `astropy.nddata.NDData`.
+`ndcube <https://docs.sunpy.org/projects/ndcube/>`__ is a SunPy affiliated package for working with multi-dimensional, coordinate-aware data arrays, which is already used by several other solar physics packages.
+This is a significant design change to `sunpy.map`, but it should have little impact on users.
+As a result, a ``Map`` now shares an interface with the rest of the ndcube ecosystem and inherits methods that sunpy previously implemented itself.
+
+This change lays the groundwork for future development and makes `sunpy` easier to maintain.
+It also brings new features straight away, described in the sections below.
+
+Maps are still created with ``sunpy.map.Map(...)``, plotted in the same way, and keep their existing attributes, so most scripts will run unchanged.
+However, a few changes may have a small impact, so please read :ref:`whatsnew-8.1-map-behavior`.
+
+
+Slicing
+-------
+
+Maps can now be sliced with array indices.
+Slicing returns a new map whose metadata describes the selected region:
+
+.. code-block:: python
+
+    >>> import sunpy.map
+    >>> from sunpy.data.sample import AIA_171_IMAGE  # doctest: +SKIP
+    >>> aia = sunpy.map.Map(AIA_171_IMAGE)  # doctest: +SKIP
+    >>> aia[100:200, 300:400]  # rows 100-199, columns 300-399  # doctest: +SKIP
+
+Indices are in array order, ``[row, column]``, the same as ``map.data``, so the y-axis comes first.
+Any mask and uncertainty are sliced too.
+A slice cannot remove a dimension: use ``aia[100:101, :]`` rather than ``aia[100, :]``.
+See :ref:`sunpy-how-to-slice-a-map` for more.
+
+Cropping a map around a set of points
+-------------------------------------
+
+The new `~sunpy.map.GenericMap.crop` method cuts out the smallest block of pixels that contains every coordinate you give it.
+Unlike `~sunpy.map.GenericMap.submap`, which takes the two corners of a rectangle, ``crop`` accepts any number of points.
+This means you can crop a map around an outline, such as a contour or the boundary of a feature from the HEK, without working out its corners first:
+
+.. code-block:: python
+
+    >>> import astropy.units as u
+    >>> from astropy.coordinates import SkyCoord
+    >>> points = SkyCoord([-600, -100, 150] * u.arcsec, [-500, 200, -250] * u.arcsec,
+    ...                   frame=aia.coordinate_frame)  # doctest: +SKIP
+    >>> aia.crop(*points)  # doctest: +SKIP
+
+`~sunpy.map.GenericMap.crop_by_values` does the same with one sequence of values per point, in world-axis order (longitude, then latitude):
+
+.. code-block:: python
+
+    >>> aia.crop_by_values([-800 * u.arcsec, -300 * u.arcsec],
+    ...                    [-200 * u.arcsec, 400 * u.arcsec]).shape  # doctest: +SKIP
+    (293, 250)
+
+Given the same two corners, ``submap`` and ``crop`` return the same region on most maps, but can differ on a rotated map.
+:ref:`sunpy-topic-guide-submap-vs-crop` explains the difference and when to use each method.
+
+`~sunpy.map.GenericMap.submap` also has a new ``copy`` keyword.
+``copy=False`` returns a view instead of copying the data, which is faster and uses less memory.
+
+
+Rebinning maps
+--------------
+
+`~sunpy.map.GenericMap.rebin` reduces a map's resolution by combining blocks of pixels, and updates the metadata to match:
+
+.. code-block:: python
+
+    >>> aia.rebin((4, 4)).shape  # doctest: +SKIP
+    (256, 256)
+
+``rebin`` takes the bin shape in array order, ``(rows, columns)``, and averages each bin by default.
+`~sunpy.map.GenericMap.superpixel` takes the bin shape in ``(x, y)`` pixel order and sums each bin by default.
+For square bins they give the same shape.
+
+
+Converting the units of map data
+--------------------------------
+
+You can now convert a map's data to a different unit with `~ndcube.NDCube.to`.
+This scales the data values and updates the ``BUNIT`` metadata.
+For example, to convert a magnetogram from gauss to tesla:
+
+.. code-block:: python
+
+    >>> import astropy.units as u
+    >>> from sunpy.data.sample import HMI_LOS_IMAGE  # doctest: +SKIP
+    >>> hmi_map = sunpy.map.Map(HMI_LOS_IMAGE)  # doctest: +SKIP
+    >>> hmi_map.unit  # doctest: +SKIP
+    Unit("G")
+    >>> hmi_map.to(u.T).unit  # doctest: +SKIP
+    Unit("T")
+
+Setting the WCS
+---------------
+
+A map's `~sunpy.map.GenericMap.wcs` can now be set, which updates the map's metadata to match.
+Non-WCS related keywords do not change.
+
+.. code-block:: python
+
+    >>> new_wcs = aia.wcs.deepcopy()  # doctest: +SKIP
+    >>> new_wcs.wcs.crpix = [10, 20]  # doctest: +SKIP
+    >>> aia.wcs = new_wcs  # doctest: +SKIP
+    >>> aia.reference_pixel  # doctest: +SKIP
+    PixelPair(x=<Quantity 9. pix>, y=<Quantity 19. pix>)
+
+The new WCS must use the same spatial units as the map, which are usually arcseconds (see :ref:`whatsnew-8.1-map-behavior`).
+A WCS made with ``astropy.wcs.WCS(header)`` is in degrees, so setting it raises a `ValueError`.
+Use ``WCS(header, preserve_units=True)`` instead.
+
+More operations keep uncertainties and masks
+--------------------------------------------
+
+More map operations now keep the uncertainty and mask of the original map.
+Whether an operation keeps them depends on what it does to the pixels:
+
+* Selecting pixels, by slicing, `~sunpy.map.GenericMap.crop` or `~sunpy.map.GenericMap.submap`, keeps them.
+* Arithmetic with numbers, arrays or quantities keeps the mask and propagates the uncertainty. For example, ``map * 2`` doubles the uncertainty.
+* Combining pixels with `~sunpy.map.GenericMap.rebin` or `~sunpy.map.GenericMap.superpixel` combines the mask too. ``rebin`` drops the uncertainty unless you pass ``propagate_uncertainties=True``, and ``superpixel`` always drops it.
+* Interpolating with `~sunpy.map.GenericMap.rotate`, `~sunpy.map.GenericMap.resample`, `~sunpy.map.GenericMap.reproject_to` or `~sunpy.physics.differential_rotation.differential_rotate` drops them, as they no longer describe the transformed data.
+
+:ref:`map-operations` has a table showing what every map method does with the mask, uncertainty and metadata, and which methods return a view of the original map.
+
+Arithmetic between two maps is still not supported, because sunpy cannot assume that two maps cover the same pixels on the Sun.
+If you know they do, combine one map with the data of the other with `~ndcube.NDCube.to_nddata`, which also propagates the uncertainties:
+
+.. code-block:: python
+
+    >>> difference = map1 - map2.to_nddata(wcs=None)  # doctest: +SKIP
+
+Maps also gain the rest of the `ndcube.NDCube` API, including `~ndcube.NDCube.fill_masked` and `~ndcube.NDCube.axis_world_coords`.
+
+
+.. _whatsnew-8.1-map-behavior:
+
+Changes in map behavior
+-----------------------
+
+Most users will see little impact, but some behaviours have changed:
+
+* WCS units: `~sunpy.map.GenericMap.wcs` now keeps the units of the map's metadata, usually arcseconds, instead of converting to degrees.
+  Raw world values, such as ``map.wcs.wcs.cdelt`` or values passed to ``ax.get_transform("world")`` when plotting, are now in those units.
+  To plot coordinates, pass a `~astropy.coordinates.SkyCoord` to `~astropy.visualization.wcsaxes.WCSAxes.plot_coord`, which handles the units for you.
+* Slices are views: slicing a map or calling `~sunpy.map.GenericMap.crop` returns a view, as slicing a NumPy array does, so changing the data of the new map also changes the original map.
+  `~sunpy.map.GenericMap.submap` still returns a copy by default.
+* submap edge cases: `~sunpy.map.GenericMap.submap` now raises a `ValueError` for a region entirely outside the map, where it previously returned an empty map.
+  A region with zero area now returns a 1×1 map of the pixel touching its edge.
+* superpixel results: `~sunpy.map.GenericMap.superpixel` now applies ``func`` once to all the pixels in each bin, rather than along one axis and then the other.
+  The results are now correct, but differ from before for functions such as ``np.std`` or ``np.median``, and for ``np.mean`` with masked pixels.
+  Results with the default, ``np.sum``, are unchanged.
+* Metadata warnings: warnings about missing or incomplete metadata, such as a missing observer location, are now raised when a map is created, instead of the first time ``map.wcs`` is used.
+* Creating a map class directly: the constructor now matches `ndcube.NDCube`, so ``AIAMap(data, header)`` should now be written as ``AIAMap(data, meta=header)``.
+  ``sunpy.map.Map(data, header)`` is unchanged, and we recommend always using it.
+
+Deprecations in ``sunpy.map``
+-----------------------------
+
+The following are deprecated and will be removed in a future release:
+
+* ``GenericMap.pixel_to_world`` and ``GenericMap.world_to_pixel`` are deprecated in favor of the equivalent methods on ``GenericMap.wcs``. These take and return plain numbers for pixel coordinates not quantities in pixel units.
+* ``GenericMap.dtype`` and ``GenericMap.ndim`` are deprecated. Use ``GenericMap.data.dtype`` and ``GenericMap.data.ndim`` instead.
+* ``GenericMap.min``, ``max``, ``mean`` and ``std`` are deprecated. These ignored NaN values, so use `numpy.nanmin`, `numpy.nanmax`, `numpy.nanmean` and `numpy.nanstd` on ``GenericMap.data`` to get the same results.
+* ``GenericMap.pixel_to_world`` and ``GenericMap.world_to_pixel`` are deprecated in favor of the equivalent methods on ``GenericMap.wcs``. These take and return plain numbers for pixel coordinates not quantities in pixel units.
+* Creating a map class directly with the old ``MyMap(data, header)`` signature is deprecated. Use ``MyMap(data, meta=header)``, or better, the ``sunpy.map.Map`` factory.
+* ``sunpy.util.decorators.check_arithmetic_compatibility`` is deprecated. Map arithmetic is now inherited from `ndcube.NDCube`, which checks its own operands.
