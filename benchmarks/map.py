@@ -20,6 +20,9 @@ class Creation:
     def time_create_map(self, name):
         sunpy.map.Map(self.filename)
 
+    def time_create_map_with_wcs(self, name):
+        return sunpy.map.Map(self.filename).wcs
+
     # Skipped due to a bug in pympler.asizeof
     # https://github.com/pympler/pympler/issues/151
     @skip_benchmark
@@ -30,6 +33,24 @@ class Creation:
         sunpy.map.Map(self.filename)
 
 
+class CreationFromArray:
+    """Measure map construction after the image data and metadata have been read."""
+
+    params = ['AIA_171_IMAGE', 'HMI_LOS_IMAGE']
+    param_names = ['name']
+
+    def setup(self, name):
+        source_map = sunpy.map.Map(getattr(sunpy.data.sample, name))
+        self.data = source_map.data
+        self.meta = source_map.meta
+
+    def time_create_map(self, name):
+        sunpy.map.Map(self.data, self.meta)
+
+    def time_create_map_with_wcs(self, name):
+        return sunpy.map.Map(self.data, self.meta).wcs
+
+
 class Resample:
     def setup_cache(self):
         aiamap = sunpy.map.Map(sunpy.data.sample.AIA_171_IMAGE)
@@ -37,6 +58,9 @@ class Resample:
 
     def time_resample(self, aiamap):
         aiamap.resample([100, 100] * u.pix)
+
+    def time_resample_with_wcs(self, aiamap):
+        return aiamap.resample([100, 100] * u.pix).wcs
 
     def peakmem_resample(self, aiamap):
         aiamap.resample([100, 100] * u.pix)
