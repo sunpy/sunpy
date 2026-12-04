@@ -1,0 +1,1 @@
+`Fido.search <sunpy.net.fido_factory.UnifiedDownloaderFactory.search>` now searches the clients that match a query in parallel threads, so queries that match many clients finish sooner.

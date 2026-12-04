@@ -10,6 +10,7 @@ This module provides the `Fido
 import os
 import re
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from textwrap import dedent
 
@@ -29,6 +30,9 @@ from sunpy.util.util import get_width
 __all__ = ['Fido', 'UnifiedResponse', 'UnifiedDownloaderFactory']
 
 parfive_version = Version(parfive.__version__)
+
+# The most client searches that Fido.search runs at the same time
+MAX_SEARCH_THREADS = 8
 
 
 class UnifiedResponse(Sequence):
@@ -308,12 +312,12 @@ logical component of the query, i.e. any block which are ANDed together.
 
 @query_walker.add_creator(attr.DataAttr)
 def _create_data(walker, query, factory):
-    return factory._make_query_to_client(query)
+    return factory._get_client_queries(query)
 
 
 @query_walker.add_creator(attr.AttrAnd)
 def _create_and(walker, query, factory):
-    return factory._make_query_to_client(*query.attrs)
+    return factory._get_client_queries(*query.attrs)
 
 
 @query_walker.add_creator(attr.AttrOr)
@@ -382,9 +386,13 @@ class UnifiedDownloaderFactory(BasicRegistrationFactory):
         ie. query is now of form A & B or ((A & B) | (C & D))
         This helps in modularising query into parts and handling each of the
         parts individually.
+
+        When more than one client has to be searched, the searches run in
+        parallel threads, at most ``MAX_SEARCH_THREADS`` (8) at a time.
         """
         query = attr.and_(*query)
-        results = query_walker.create(query, self)
+        client_queries = query_walker.create(query, self)
+        results = self._run_client_queries(client_queries)
 
         # If we have searched the VSO but no results were returned, but another
         # client generated results, we drop the empty VSO results for tidiness.
@@ -549,17 +557,37 @@ class UnifiedDownloaderFactory(BasicRegistrationFactory):
         client : `object`
             Instance of client class
         """
-        candidate_widget_types = self._check_registered_widgets(*query)
-        results = []
-        for client in candidate_widget_types:
-            tmpclient = client()
-            try:
-                res = tmpclient.search(*query)
-            except Exception as err:
-                res = QueryResponseTable([], client=tmpclient, errors=err)
-            results.append(res)
+        return self._run_client_queries(self._get_client_queries(*query))
 
-        return results
+    def _get_client_queries(self, *query):
+        """
+        Return a ``(client, query)`` pair for each client that can handle
+        the query, without searching.
+        """
+        return [(client, query) for client in self._check_registered_widgets(*query)]
+
+    @staticmethod
+    def _search_client(client, query):
+        tmpclient = client()
+        try:
+            return tmpclient.search(*query)
+        except Exception as err:
+            return QueryResponseTable([], client=tmpclient, errors=err)
+
+    def _run_client_queries(self, client_queries):
+        """
+        Search each ``(client, query)`` pair and return the results in the
+        same order.
+
+        The searches wait on remote servers, so when there is more than one
+        they run in a thread pool. A client that raises an error gives an
+        empty table that holds the error, as before.
+        """
+        if len(client_queries) < 2:
+            return [self._search_client(client, query) for client, query in client_queries]
+        max_workers = min(len(client_queries), MAX_SEARCH_THREADS)
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+            return list(executor.map(lambda pair: self._search_client(*pair), client_queries))
 
     def __repr__(self):
         return object.__repr__(self) + "\n" + self._print_clients()
