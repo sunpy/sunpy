@@ -141,6 +141,14 @@ class GONGHalphaMap(GenericMap):
         return f'{self.observatory}, {site}'
 
     @property
+    def spatial_units(self):
+        """
+        Image coordinate units along the x and y axes (i.e. cunit1, cunit2).
+        """
+        return SpatialPair(u.Unit(self.meta.get('cunit1', 'arcsec')),
+                                      u.Unit(self.meta.get('cunit2', 'arcsec')))
+
+    @property
     def _earth_location(self):
         """Location of the observatory on Earth"""
         return EarthLocation.from_geodetic(lat=self.meta['site-lat'] * u.deg, lon=self.meta['site-lon'] * u.deg)
@@ -256,6 +264,14 @@ class GONGMagnetogramMap(GenericMap):
         """
         site = _SITE_NAMES.get(self.meta.get("site", ""), "UNKNOWN")
         return f'{self.observatory}, {site}'
+
+    @property
+    def spatial_units(self):
+        """
+        Image coordinate units along the x and y axes (i.e. cunit1, cunit2).
+        """
+        return SpatialPair(u.Unit(self.meta.get("cunit1", "arcsec")),
+                                      u.Unit(self.meta.get("cunit2", "arcsec")))
 
     @property
     def _earth_location(self):
