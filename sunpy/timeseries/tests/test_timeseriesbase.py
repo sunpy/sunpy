@@ -352,6 +352,14 @@ def test_concatenation_of_self(eve_test_ts):
     # Check that a self concatenation returns the original timeseries
     assert eve_test_ts.concatenate(eve_test_ts) == eve_test_ts
     assert eve_test_ts.concatenate([eve_test_ts]) == eve_test_ts
+    assert eve_test_ts.concatenate(ts for ts in [eve_test_ts]) == eve_test_ts
+
+
+def test_concatenation_generator(eve_test_ts, fermi_gbm_test_ts, different_data_concat):
+    assert (
+        eve_test_ts.concatenate(ts for ts in [fermi_gbm_test_ts])
+        == different_data_concat
+    )
 
 
 def test_concatenation_different_data_ts_error(eve_test_ts, fermi_gbm_test_ts):
