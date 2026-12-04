@@ -141,10 +141,6 @@ class GONGHalphaMap(GenericMap):
         return f'{self.observatory}, {site}'
 
     @property
-    def spatial_units(self):
-        return SpatialPair(u.deg, u.deg)
-
-    @property
     def _earth_location(self):
         """Location of the observatory on Earth"""
         return EarthLocation.from_geodetic(lat=self.meta['site-lat'] * u.deg, lon=self.meta['site-lon'] * u.deg)
@@ -260,11 +256,6 @@ class GONGMagnetogramMap(GenericMap):
         """
         site = _SITE_NAMES.get(self.meta.get("site", ""), "UNKNOWN")
         return f'{self.observatory}, {site}'
-
-
-    @property
-    def spatial_units(self):
-        return SpatialPair(u.deg, u.deg)
 
     @property
     def _earth_location(self):
