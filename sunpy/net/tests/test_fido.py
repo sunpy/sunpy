@@ -1,5 +1,6 @@
 import os
 import pathlib
+import threading
 from stat import S_IREAD, S_IRGRP, S_IROTH
 from unittest import mock
 
@@ -18,7 +19,7 @@ from sunpy.net import Fido, attr, jsoc
 from sunpy.net import attrs as a
 from sunpy.net.base_client import QueryResponseColumn, QueryResponseRow, QueryResponseTable
 from sunpy.net.dataretriever.client import GenericClient, QueryResponse
-from sunpy.net.fido_factory import UnifiedResponse
+from sunpy.net.fido_factory import UnifiedDownloaderFactory, UnifiedResponse
 from sunpy.net.tests.helpers import mock_query_object
 from sunpy.net.tests.strategies import goes_time, offline_instruments, online_instruments, srs_time, time_attr
 from sunpy.net.vso import VSOQueryResponseTable
@@ -523,3 +524,67 @@ def test_fido_stereo_extent_type():
     res = Fido.search(a.Time('2008/01/14', '2008/01/14 01:00:00'), a.Instrument.secchi, a.Source('STEREO_A'), a.ExtentType('CORONA'))
     assert len(res[0]) == 123
     assert not all(res[0].columns["Extent Type"] == "CORONA")
+
+
+def _fake_client(name, barrier=None, error=None):
+    """
+    Make a client class for a private factory, so these tests do not
+    register anything in the global Fido.
+    """
+    class FakeClient:
+        info_url = "https://example.com"
+
+        @classmethod
+        def _can_handle_query(cls, *query):
+            return any(isinstance(q, a.Instrument) and q.value.lower() == name for q in query)
+
+        def search(self, *query):
+            if barrier is not None:
+                # Only passes if the other clients search at the same time
+                barrier.wait()
+            if error is not None:
+                raise error
+            return QueryResponseTable({'Instrument': [name]}, client=self)
+
+    FakeClient.__name__ = f"{name.upper()}Client"
+    return FakeClient
+
+
+def _fake_factory(*clients):
+    return UnifiedDownloaderFactory(registry={client: client._can_handle_query for client in clients})
+
+
+def test_search_queries_clients_in_parallel():
+    barrier = threading.Barrier(3, timeout=10)
+    factory = _fake_factory(*[_fake_client(name, barrier) for name in ("one", "two", "three")])
+    results = factory.search(a.Instrument("one") | a.Instrument("two") | a.Instrument("three"))
+    assert not results.errors
+    assert [r['Instrument'][0] for r in results] == ["one", "two", "three"]
+
+
+def test_search_parallel_keeps_client_errors():
+    factory = _fake_factory(_fake_client("one"),
+                            _fake_client("two", error=ConnectionError("two is down")))
+    results = factory.search(a.Instrument("one") | a.Instrument("two"))
+    assert len(results) == 2
+    assert results[0]['Instrument'][0] == "one"
+    assert isinstance(results[1].errors, ConnectionError)
+
+
+def test_search_single_client_runs_in_calling_thread():
+    calling_thread = threading.get_ident()
+    search_threads = []
+
+    class OneClient:
+        info_url = "https://example.com"
+
+        @classmethod
+        def _can_handle_query(cls, *query):
+            return True
+
+        def search(self, *query):
+            search_threads.append(threading.get_ident())
+            return QueryResponseTable({'Instrument': ['one']}, client=self)
+
+    _fake_factory(OneClient).search(a.Instrument("one"))
+    assert search_threads == [calling_thread]
