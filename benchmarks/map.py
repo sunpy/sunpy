@@ -9,9 +9,11 @@ import sunpy.data.sample
 import sunpy.map
 from sunpy.coordinates import propagate_with_solar_surface
 
+_MAP_SAMPLE_NAMES = ('AIA_171_IMAGE', 'HMI_LOS_IMAGE')
+
 
 class Creation:
-    params = ['AIA_171_IMAGE', 'HMI_LOS_IMAGE']
+    params = _MAP_SAMPLE_NAMES
     param_names = ['name']
 
     def setup(self, name):
@@ -36,7 +38,7 @@ class Creation:
 class CreationFromArray:
     """Measure map construction after the image data and metadata have been read."""
 
-    params = ['AIA_171_IMAGE', 'HMI_LOS_IMAGE']
+    params = _MAP_SAMPLE_NAMES
     param_names = ['name']
 
     def setup(self, name):
@@ -47,14 +49,11 @@ class CreationFromArray:
     def time_create_map(self, name):
         sunpy.map.Map(self.data, self.meta)
 
-    def time_create_map_with_wcs(self, name):
-        return sunpy.map.Map(self.data, self.meta).wcs
-
 
 class WCSAccess:
-    params = (['AIA_171_IMAGE', 'HMI_LOS_IMAGE'], ['first', 'cached', 'after_edit'])
+    params = (_MAP_SAMPLE_NAMES, ['first', 'cached', 'after_edit'])
     param_names = ['name', 'access']
-    # Each sample needs a fresh map so a lookup cannot warm the next one.
+    # ASV runs setup once per timing sample. Time only one lookup per setup.
     number = 1
     repeat = 20
 
