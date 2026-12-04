@@ -51,6 +51,24 @@ class CreationFromArray:
         return sunpy.map.Map(self.data, self.meta).wcs
 
 
+class WCSAccess:
+    params = (['AIA_171_IMAGE', 'HMI_LOS_IMAGE'], ['first', 'cached', 'after_edit'])
+    param_names = ['name', 'access']
+    # Each sample needs a fresh map so a lookup cannot warm the next one.
+    number = 1
+    repeat = 20
+
+    def setup(self, name, access):
+        self.map = sunpy.map.Map(getattr(sunpy.data.sample, name))
+        if access != 'first':
+            _ = self.map.wcs
+        if access == 'after_edit':
+            self.map.meta['crpix1'] += 1
+
+    def time_wcs(self, name, access):
+        return self.map.wcs
+
+
 class Resample:
     def setup_cache(self):
         aiamap = sunpy.map.Map(sunpy.data.sample.AIA_171_IMAGE)
