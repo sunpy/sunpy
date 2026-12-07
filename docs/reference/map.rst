@@ -150,6 +150,18 @@ The header_helper sub-module contains helper functions for generating FITS-WCS h
     :inherited-members:
     :include-all-objects:
 
+.. _map-factory:
+
+Map factory
+===========
+
+`sunpy.map.Map` is an instance of `~sunpy.map.map_factory.MapFactory`.
+
+.. automodapi:: sunpy.map.map_factory
+    :no-main-docstr:
+    :no-inheritance-diagram:
+    :skip: Map
+
 .. _map-sources:
 
 Instrument Map Classes
