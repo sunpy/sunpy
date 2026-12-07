@@ -1,7 +1,7 @@
 """
-================
-Cropping a Map
-================
+=====================================
+Cropping a Map Around a Set of Points
+=====================================
 
 How to crop a map around world coordinates with
 :meth:`~.GenericMap.crop`.

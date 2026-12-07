@@ -5,29 +5,9 @@ Maps (`sunpy.map`)
 
 .. module:: sunpy.map
 
-sunpy Map objects are constructed using the special factory class:
-
-.. autoclass:: sunpy.map.map_factory.MapFactory
-
-.. _map-classes:
-
-.. currentmodule:: sunpy.map
-
-sunpy.map Package
-=================
-
-Map objects are constructed using the special factory class: `~sunpy.map.Map`.
-All sunpy Maps are derived from `sunpy.map.GenericMap`, all the methods and attributes are documented in that class.
-
-The result of a call to `~sunpy.map.Map` will be either a `~sunpy.map.mapbase.GenericMap` object if no instrument matches, or a subclass of `~sunpy.map.mapbase.GenericMap` which deals with a specific source of data, e.g., `~sunpy.map.sources.sdo.AIAMap` or `~sunpy.map.sources.soho.LASCOMap` (see :ref:`map-classes` to see a list of all of them).
-
-.. automodapi:: sunpy.map
-    :no-main-docstr:
-    :inherited-members:
-    :include-all-objects:
-    :skip: make_fitswcs_header
-    :skip: get_observer_meta
-    :skip: make_heliographic_header
+Maps are created with `sunpy.map.Map`, which accepts files, URLs, ``(data, header)`` pairs and other inputs.
+It returns a `~sunpy.map.GenericMap`, or a subclass for the instrument that took the data (see :ref:`map-sources`).
+All the methods and attributes of a map are documented in `~sunpy.map.GenericMap`.
 
 .. _map-operations:
 
@@ -144,6 +124,21 @@ Arithmetic between two maps is not supported, because sunpy cannot assume that t
 If you know they do, combine one map with the data of the other using :meth:`~ndcube.NDCube.to_nddata`, which keeps the masks and propagates the uncertainties of both, for example ``map1 - map2.to_nddata(wcs=None)``.
 
 The mask and uncertainty are not stored in a map's metadata, so ``sunpy.map.Map(map.data, map.meta)``, or saving a map and loading it again, gives a map without them.
+
+.. _map-classes:
+
+.. currentmodule:: sunpy.map
+
+sunpy.map Package
+=================
+
+.. automodapi:: sunpy.map
+    :no-main-docstr:
+    :inherited-members:
+    :include-all-objects:
+    :skip: make_fitswcs_header
+    :skip: get_observer_meta
+    :skip: make_heliographic_header
 
 Header helpers
 ==============
