@@ -156,7 +156,7 @@ Both these methods delegate the input parsing to a new utility function `sunpy.c
 Graphical overview for Map and MapSequence
 ==========================================
 
-There are new methods to produce graphical overviews for `Map <sunpy.map.map_factory.MapFactory>` and `~sunpy.map.MapSequence` instances: :meth:`~sunpy.map.GenericMap.quicklook` and :meth:`~sunpy.map.MapSequence.quicklook`, respectively.
+There are new methods to produce graphical overviews for `Map <sunpy.map.Map>` and `~sunpy.map.MapSequence` instances: :meth:`~sunpy.map.GenericMap.quicklook` and :meth:`~sunpy.map.MapSequence.quicklook`, respectively.
 This graphical overview opens the default web browser and uses `HTML <https://en.wikipedia.org/wiki/HTML>`__ to show a table of metadata, a histogram of the pixel values in the data, and a  `histogram-equalized <https://en.wikipedia.org/wiki/Histogram_equalization>`__ image of the data.
 Here's an example of the output for a `~sunpy.map.MapSequence` instance:
 
