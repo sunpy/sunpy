@@ -588,3 +588,10 @@ def test_search_single_client_runs_in_calling_thread():
 
     _fake_factory(OneClient).search(a.Instrument("one"))
     assert search_threads == [calling_thread]
+
+
+def test_make_query_to_client_searches_matching_clients():
+    factory = _fake_factory(_fake_client("one"), _fake_client("two"))
+    results = factory._make_query_to_client(a.Instrument("two"))
+    assert len(results) == 1
+    assert results[0]['Instrument'][0] == "two"
