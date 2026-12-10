@@ -1,0 +1,1 @@
+Fixed the :ref:`sphx_glr_generated_gallery_units_and_coordinates_STEREO_SECCHI_starfield.py` example failing with a `FileExistsError` when run more than once.
