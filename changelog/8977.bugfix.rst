@@ -1,0 +1,1 @@
+Remove hardcoded spatial units (degrees) try to parse from meta instead in `~sunpy.map.sources.gong.GONGHalphaMap` and `sunpy.map.sources.gong.GONGMagnetogramMap`.
