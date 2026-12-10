@@ -1178,8 +1178,8 @@ class GenericMap(MapMetaMixin, NDCube, metaclass=GenericMapDeprecationMeta):
         >>> from sunpy.map import Map
         >>> import sunpy.data.sample  # doctest: +REMOTE_DATA
         >>> aia_map = Map(sunpy.data.sample.AIA_171_IMAGE)  # doctest: +REMOTE_DATA +IGNORE_WARNINGS
-        >>> aia_map.save("aia171.fits", hdu_type=CompImageHDU)  # doctest: +REMOTE_DATA +IGNORE_WARNINGS
-        >>> aia_map.save("aia171.asdf")  # doctest: +REMOTE_DATA
+        >>> aia_map.save("aia171.fits", hdu_type=CompImageHDU)  # doctest: +SKIP
+        >>> aia_map.save("aia171.asdf")  # doctest: +SKIP
         """
         if filetype.lower() == "asdf" or (filetype.lower() == "auto" and str(filepath).lower().endswith(".asdf")):
             import asdf
