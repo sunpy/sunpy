@@ -12,7 +12,7 @@ __all__ = ["Chaincode"]
 HEC_DEPRECATION_MESSAGE = (
     "The HELIO webservice is no longer maintained and its availability cannot be guaranteed. "
     "The ``HECClient`` class and the ``sunpy.net.helio`` module are deprecated "
-    "and are scheduled to be removed in a future version of sunpy."
+    "and are scheduled to be removed in a future version of sunpy. "
     "If you rely on this client, or have information about the status of the service "
     "please open an issue on GitHub."
 )
