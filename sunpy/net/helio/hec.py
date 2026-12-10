@@ -18,9 +18,18 @@ from sunpy.net.base_client import BaseClient, QueryResponseTable
 from sunpy.net.helio import attrs as ha
 from sunpy.net.helio import parser
 from sunpy.time import parse_time
+from sunpy.util.decorators import deprecated
 from sunpy.util.exceptions import warn_user
 
 __all__ = ['HECClient', 'HECResponse']
+
+HEC_DEPRECATION_MESSAGE = (
+    "The HELIO webservice is no longer maintained and its availability cannot be guaranteed. "
+    "The ``HECClient`` class and the ``sunpy.net.helio`` module are deprecated "
+    "and are scheduled to be removed in a future version of sunpy."
+    "If you rely on this client, or have information about the status of the service "
+    "please open an issue on GitHub."
+)
 
 
 def votable_handler(xml_table):
@@ -61,6 +70,7 @@ class HECResponse(QueryResponseTable):
     """
 
 
+@deprecated(since="8.1", message=HEC_DEPRECATION_MESSAGE)
 class HECClient(BaseClient):
     """
     Provides access to the HELIO webservices.
