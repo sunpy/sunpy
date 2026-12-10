@@ -11,7 +11,7 @@ import astropy.units as u
 from astropy.visualization.wcsaxes import CoordinateHelper
 from astropy.wcs.utils import pixel_to_pixel
 
-__all__ = ['peek_show', "axis_labels_from_ctype", "show_hpr_impact_angle"]
+__all__ = ['peek_show', "axis_labels_from_ctype", "axis_labels_from_wcs", "show_hpr_impact_angle"]
 
 
 def peek_show(func):
@@ -65,6 +65,39 @@ def axis_labels_from_ctype(ctype, unit):
         label += f' [{unit}]'
 
     return label
+
+
+def axis_labels_from_wcs(wcs):
+    """
+    Returns axis labels for the world axes of a WCS.
+
+    Only the APE-14 WCS API is used, so this works with any low-level WCS
+    implementation (e.g. `~astropy.wcs.wcsapi.SlicedLowLevelWCS`), not
+    just a FITS WCS (i.e. `astropy.wcs.WCS`).
+
+    Parameters
+    ----------
+    wcs : `~astropy.wcs.wcsapi.BaseLowLevelWCS`
+        The WCS to get the axis labels for.
+
+    Returns
+    -------
+    `list` of `str` or `None`
+        A label for each world axis of the WCS. The label is `None` for a
+        world axis if no SunPy-specific label is known for its physical
+        type.
+    """
+    labels = {'custom:pos.heliographic.stonyhurst.lon': 'Heliographic Longitude',
+              'custom:pos.heliographic.carrington.lon': 'Carrington Longitude',
+              'custom:pos.helioprojective.lon': 'Helioprojective Longitude (Solar-X)',
+              'custom:pos.heliocentric.x': 'Heliocentric X',
+
+              'custom:pos.heliographic.stonyhurst.lat': 'Latitude',
+              'custom:pos.heliographic.carrington.lat': 'Latitude',
+              'custom:pos.helioprojective.lat': 'Helioprojective Latitude (Solar-Y)',
+              'custom:pos.heliocentric.y': 'Heliocentric Y'}
+
+    return [labels.get(physical_type) for physical_type in wcs.world_axis_physical_types]
 
 
 def show_hpr_impact_angle(declination_axis):

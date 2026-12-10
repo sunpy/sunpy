@@ -438,7 +438,7 @@ class CompositeMap:
                 if wcsaxes_compat.is_wcsaxes(axes):
                     # Set 'autoalign' to True if `m.wcs` differs from `axes.wcs`
                     # otherwise, False.
-                    params['autoalign'] = not axes.wcs.wcs.compare(m.wcs.wcs, tolerance=0.01)
+                    params['autoalign'] = wcsaxes_compat.compare_wcs(axes.wcs, m.wcs.wcs) is not True
 
                 # Filter `matplot_args`
                 if params.get('autoalign', None) is True:
