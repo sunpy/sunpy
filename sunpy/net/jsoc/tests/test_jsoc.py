@@ -74,6 +74,14 @@ def test_show(client):
     assert showtable['TELESCOP'][0] == 'SDO/HMI'
 
 
+def test_path_format_keys():
+    from sunpy.net.fido_factory import UnifiedResponse
+
+    resp = JSOCResponse(astropy.table.Table({'T_REC': ['2020-01-01T00:00:00'], 'INSTRUME': ['AIA']}))
+    assert resp.path_format_keys() == {'file'}
+    assert UnifiedResponse(resp).path_format_keys() == {'file'}
+
+
 @pytest.mark.remote_data
 def test_post_notify_fail(client):
     responses = client.search(
