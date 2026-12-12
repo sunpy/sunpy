@@ -51,7 +51,9 @@ def mock_darts_listing():
     def fake_urlopen(url):
         if (directory := url.removeprefix(DARTS)) not in LISTINGS:
             raise HTTPError(url, 404, 'Not Found', {}, None)
-        return io.BytesIO(''.join(f'<a href="{link}"></a>' for link in LISTINGS[directory]).encode())
+        links = ''.join(f'<a href="{link}"></a>' for link in LISTINGS[directory])
+        html = f'<!doctype html><html><head><meta charset="utf-8"></head><body>{links}</body></html>'
+        return io.BytesIO(html.encode('utf-8'))
 
     with mock.patch('sunpy.net.scraper.urlopen', side_effect=fake_urlopen) as mocked:
         yield mocked
