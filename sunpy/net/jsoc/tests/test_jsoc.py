@@ -164,6 +164,38 @@ def test_lookup_records_errors(client):
         client._lookup_records(d1)
 
 
+@pytest.mark.thread_unsafe(reason="mocks a method")
+def test_make_recordset_does_not_change_primekey_dicts(mocker, client):
+    # Fido.search can run two JSOC searches at once, so _make_recordset must
+    # not write into its shared default dict or into the dict it is given
+    pd = pytest.importorskip("pandas")
+    # The defaults are (start_time, end_time, wavelength, segment, primekey, keyword)
+    default_primekey = JSOCClient._make_recordset.__defaults__[4]
+    seen_during_lookup = []
+
+    def info(series):
+        # The network call: another search could run while this one waits
+        seen_during_lookup.append(dict(default_primekey))
+        keywords = pd.DataFrame({'is_time': [True, False]}, index=['T_REC', 'CAMERA'])
+        return mocker.Mock(keywords=keywords, primekeys=['T_REC', 'CAMERA'])
+
+    drms_client = mocker.patch("sunpy.net.jsoc.jsoc.drms.Client").return_value
+    drms_client.info.side_effect = info
+    drms_client.keys.return_value = []
+
+    start = astropy.time.Time('2014-01-01 00:00:00', scale='tai')
+    end = astropy.time.Time('2014-01-01 00:03:00', scale='tai')
+    recordset = client._make_recordset('hmi.m_45s', start_time=start, end_time=end)
+    assert recordset == 'hmi.m_45s[2014.01.01_00:00:00_TAI-2014.01.01_00:03:00_TAI]'
+    assert seen_during_lookup == [{}]
+    assert default_primekey == {}
+
+    given = {'T_REC': '2014.01.01_00:00:00_TAI', 'CAMERA': '3'}
+    recordset = client._make_recordset('hmi.m_45s', primekey=given)
+    assert recordset == 'hmi.m_45s[2014.01.01_00:00:00_TAI][3]'
+    assert given == {'T_REC': '2014.01.01_00:00:00_TAI', 'CAMERA': '3'}
+
+
 @pytest.mark.remote_data
 def test_make_recordset_errors(client):
     d1 = {'series': 'aia.lev1_euv_12s'}
