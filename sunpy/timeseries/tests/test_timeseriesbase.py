@@ -578,3 +578,12 @@ def test_repr_html_single_column():
 # Extracting column as quantity or array#ts_eve = ts_eve.add_column(colname, qua_new, overwrite=True)
 # Updating a column using quantity or array#ts_eve = ts_eve.add_column(colname, qua_new, overwrite=True)
 # Updating the units# ts_eve = ts_eve.add_column(colname, qua_new, unit=unit, overwrite=True)
+
+
+def test_truncate_to_empty_range_reprs(concatenate_multi_files_ts):
+    # A truncation that keeps no rows returns an empty TimeSeries, and showing
+    # it used to raise IndexError from the metadata summary.
+    empty = concatenate_multi_files_ts.truncate(TimeRange('2050-01-01', '2050-01-02'))
+    assert len(empty.to_dataframe()) == 0
+    assert "contains no data" in str(empty)
+    assert "contains no data" in repr(empty)
