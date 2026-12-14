@@ -210,6 +210,11 @@ class GenericTimeSeries:
         Produces a table summary of the timeseries data to be passed to
         the _repr_html_ function.
         """
+        if len(self._data) == 0:
+            return textwrap.dedent(f"""\
+                       SunPy TimeSeries
+                       ----------------
+                       This TimeSeries contains no data.""")
         obs = self.observatory
         if obs is None:
             try:
@@ -268,6 +273,19 @@ class GenericTimeSeries:
         Jupyter notebooks.
         """
         # Call _text_summary and reformat as an HTML table
+        if len(self._data) == 0:
+            # There is nothing to plot, so return the summary table on its own.
+            partial_html = (
+                self._text_summary()[34:]
+                .replace("\n", "</td></tr><tr><th>")
+                .replace(":\t", "</th><td>")
+            )
+            return (
+                f"""\
+            <table style='text-align:left'>
+                <tr><th>{partial_html}</td></tr>
+            </table>"""
+            ).replace("\n", "")
         partial_html = (
             self._text_summary()[34:]
             .replace("\n", "</td></tr><tr><th>")
