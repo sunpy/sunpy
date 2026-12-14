@@ -109,6 +109,11 @@ class XRSTimeSeries(GenericTimeSeries):
         """
         Retrieves the goes satellite number by parsing the meta dictionary.
         """
+        if not self.meta.metas:
+            # A TimeSeries can be empty, for example the result of truncating
+            # to a range with no data in it. There is no metadata to read the
+            # satellite number from in that case.
+            return None
         # Various pattern matches for the meta fields.
         pattern_inst = ("GOES 1-{SatelliteNumber:02d} {}")
         pattern_new = ("sci_gxrs-l2-irrad_g{SatelliteNumber:02d}_d{year:4d}{month:2d}{day:2d}_{}.nc")
