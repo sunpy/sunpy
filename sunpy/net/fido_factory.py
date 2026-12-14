@@ -9,8 +9,9 @@ This module provides the `Fido
 """
 import os
 import re
+import threading
 from collections.abc import Sequence
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from pathlib import Path
 from textwrap import dedent
 
@@ -31,7 +32,8 @@ __all__ = ['Fido', 'UnifiedResponse', 'UnifiedDownloaderFactory']
 
 parfive_version = Version(parfive.__version__)
 
-# The most client searches that Fido.search runs at the same time
+# The most client searches that Fido.search runs at the same time.
+# Set it to 1 to run one search at a time.
 MAX_SEARCH_THREADS = 8
 
 
@@ -305,7 +307,7 @@ class UnifiedResponse(Sequence):
 
 query_walker = attr.AttrWalker()
 """
-We construct an `AttrWalker` which calls `_make_query_to_client` for each
+We construct an `AttrWalker` which calls `_get_client_queries` for each
 logical component of the query, i.e. any block which are ANDed together.
 """
 
@@ -387,8 +389,12 @@ class UnifiedDownloaderFactory(BasicRegistrationFactory):
         This helps in modularising query into parts and handling each of the
         parts individually.
 
-        When more than one client has to be searched, the searches run in
-        parallel threads, at most ``MAX_SEARCH_THREADS`` (8) at a time.
+        When more than one client has to be searched, the clients are searched
+        in parallel threads, at most ``MAX_SEARCH_THREADS`` (8) at a time. Each
+        client still runs one search at a time, so a query with several blocks
+        for the same client sends that client's server one request at a time.
+        Set ``sunpy.net.fido_factory.MAX_SEARCH_THREADS = 1`` to run one search
+        at a time.
         """
         query = attr.and_(*query)
         client_queries = query_walker.create(query, self)
@@ -540,25 +546,6 @@ class UnifiedDownloaderFactory(BasicRegistrationFactory):
 
         return candidate_widget_types
 
-    def _make_query_to_client(self, *query):
-        """
-        Given a query, look up the client and perform the query.
-
-        This method is called by ``search`` and the results are fed into a
-        `~sunpy.net.UnifiedResponse` object.
-
-        Parameters
-        ----------
-        *query : collection of `~sunpy.net.vso.attr` objects
-
-        Returns
-        -------
-        results : `list`
-        client : `object`
-            Instance of client class
-        """
-        return self._run_client_queries(self._get_client_queries(*query))
-
     def _get_client_queries(self, *query):
         """
         Return a ``(client, query)`` pair for each client that can handle
@@ -579,15 +566,35 @@ class UnifiedDownloaderFactory(BasicRegistrationFactory):
         Search each ``(client, query)`` pair and return the results in the
         same order.
 
-        The searches wait on remote servers, so when there is more than one
-        they run in a thread pool. A client that raises an error gives an
-        empty table that holds the error, as before.
+        The searches wait on remote servers, so different clients are searched
+        in a thread pool. A client never runs next to itself: a client class
+        runs one search at a time, so each server gets one request at a time,
+        as before, and client code that is not thread-safe (such as the unit
+        parsing of the HEK client) is never run twice at once. A client that
+        raises an error gives an empty table that holds the error, as before.
         """
-        if len(client_queries) < 2:
+        # One lock per client class, so a client never runs next to itself
+        locks = {client: threading.Lock() for client, _ in client_queries}
+        if len(locks) < 2:
             return [self._search_client(client, query) for client, query in client_queries]
-        max_workers = min(len(client_queries), MAX_SEARCH_THREADS)
-        with ThreadPoolExecutor(max_workers=max_workers) as executor:
-            return list(executor.map(lambda pair: self._search_client(*pair), client_queries))
+
+        def search(pair):
+            with locks[pair[0]]:
+                return self._search_client(*pair)
+
+        executor = ThreadPoolExecutor(max_workers=min(len(locks), MAX_SEARCH_THREADS))
+        futures = [executor.submit(search, pair) for pair in client_queries]
+        try:
+            # Wait in short steps: on Windows a wait without a timeout cannot be
+            # interrupted, so Ctrl-C would only arrive once the searches end
+            while wait(futures, timeout=0.1).not_done:
+                pass
+            return [future.result() for future in futures]
+        finally:
+            # Do not wait for running searches, so Ctrl-C returns at once.
+            # Searches that already started still finish in the background,
+            # because a thread cannot be stopped.
+            executor.shutdown(wait=False, cancel_futures=True)
 
     def __repr__(self):
         return object.__repr__(self) + "\n" + self._print_clients()

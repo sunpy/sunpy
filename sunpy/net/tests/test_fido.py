@@ -1,6 +1,7 @@
 import os
 import pathlib
 import threading
+import time
 from stat import S_IREAD, S_IRGRP, S_IROTH
 from unittest import mock
 
@@ -590,8 +591,33 @@ def test_search_single_client_runs_in_calling_thread():
     assert search_threads == [calling_thread]
 
 
-def test_make_query_to_client_searches_matching_clients():
-    factory = _fake_factory(_fake_client("one"), _fake_client("two"))
-    results = factory._make_query_to_client(a.Instrument("two"))
-    assert len(results) == 1
-    assert results[0]['Instrument'][0] == "two"
+def test_search_runs_one_search_at_a_time_per_client():
+    # Count how many searches of OneClient run at the same time
+    counter_lock = threading.Lock()
+    counts = {"running": 0, "most": 0}
+
+    class OneClient:
+        info_url = "https://example.com"
+
+        @classmethod
+        def _can_handle_query(cls, *query):
+            return any(isinstance(q, a.Instrument) and q.value.lower() == "one" for q in query)
+
+        def search(self, *query):
+            with counter_lock:
+                counts["running"] += 1
+                counts["most"] = max(counts["most"], counts["running"])
+            # Give a second search of this client time to start, if it can
+            time.sleep(0.1)
+            with counter_lock:
+                counts["running"] -= 1
+            return QueryResponseTable({'Instrument': ['one']}, client=self)
+
+    factory = _fake_factory(OneClient, _fake_client("two"))
+    results = factory.search((a.Instrument("one") & a.Level(1))
+                             | (a.Instrument("one") & a.Level(2))
+                             | (a.Instrument("one") & a.Level(3))
+                             | a.Instrument("two"))
+    assert not results.errors
+    assert [r['Instrument'][0] for r in results] == ["one", "one", "one", "two"]
+    assert counts["most"] == 1
