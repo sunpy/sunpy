@@ -1,4 +1,7 @@
 {
+  "sunpy.image.tests.test_transform.test_clipping": "519815d26cb4b646506f5f52f2435b266637dde5baf2697fe9b52f3d7ec78e20",
+  "sunpy.image.tests.test_transform.test_nans": "3c8a8955bf28b78c0537f0726f3021a42806e7c5f73a6bd626e5204976a08d48",
+  "sunpy.map.tests.test_map_factory.test_map_jp2_HMI": "0543a91daf4aba425dbd9856c1cb7ffdca26be1a0bbb60488eeed61441492481",
   "sunpy.map.tests.test_compositemap.test_autoalign_needed": "78b899123854119a8145e0093c62ec8e35725e21b552cd1e78f80a348db6d6fc",
   "sunpy.map.tests.test_compositemap.test_autoalign_not_needed": "91359eec6ad4f06b4aa880cfff5b212c510da44f417bd1aa11030a071036c2c0",
   "sunpy.map.tests.test_compositemap.test_plot_composite_map": "78b899123854119a8145e0093c62ec8e35725e21b552cd1e78f80a348db6d6fc",
@@ -14,6 +17,7 @@
   "sunpy.map.tests.test_mapbase.test_draw_carrington_map": "eb79c483d1b44506d604c7bcdc05b8163b38b1d14ccb96a9e2dacd1adc86f535",
   "sunpy.map.tests.test_mapbase.test_derotating_nonpurerotation_pcij[scipy]": "cb8875516118600d9f1e7798ea9a3b5e1ffebc6e62938faaccc19e9c305007b2",
   "sunpy.map.tests.test_mapbase.test_derotating_nonpurerotation_pcij[scikit-image]": "d1f3074f728f513449af76b95a18034e7479991e5a35bccd34b36a4aaefc4cc7",
+  "sunpy.map.tests.test_mapbase.test_derotating_nonpurerotation_pcij[opencv]": "56a1413dcf8277d6f6c2d61cbef123f640fe2f4793899aa5d50247b24dc0b560",
   "sunpy.map.tests.test_mapsequence.test_norm_animator": "8d83cb8c19dd7fad9f5a4895cf60161203bc645cea6227fef60b65016b990919",
   "sunpy.map.tests.test_mapsequence.test_map_sequence_plot": "27cc19d73047c148f7eb0421e83a066b602b596f246acc65b422f4a6e1ec47ec",
   "sunpy.map.tests.test_mapsequence.test_map_sequence_plot_custom_cmap_norm": "879aff11225688a8e86dd8a20437a8e2a2393e54ccd94459414da1d472ba82ad",

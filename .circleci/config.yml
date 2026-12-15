@@ -25,6 +25,7 @@ apt-run: &apt-install
   command: |
     sudo apt update
     sudo apt install -y libopenjp2-7
+    sudo apt install -y libgl1 libsm6 libice6
 
 jobs:
   figure:
