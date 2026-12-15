@@ -212,6 +212,9 @@ napoleon_google_docstring = False
 # Disable the use of param, which prevents a distinct "Other Parameters" section
 napoleon_use_param = False
 
+# Generate property-specific documentation
+automodsumm_properties_are_attributes = False
+
 # Enable nitpicky mode, which forces links to be non-broken
 nitpicky = True
 # This is not used. See docs/nitpick-exceptions file for the actual listing.
@@ -369,7 +372,7 @@ else:
 
 # JSOC email os env
 # see https://github.com/sunpy/sunpy/wiki/Home:-JSOC
-os.environ["JSOC_EMAIL"] = "jsoc@sunpy.org"
+os.environ["JSOC_EMAIL"] = os.environ.get("SUNPY_TESTS_JSOC_EMAIL", "jsoc@sunpy.org")
 sphinx_gallery_conf = {
     'backreferences_dir': os.path.join('generated', 'modules'),
     'filename_pattern': '^((?!skip_).)*$',

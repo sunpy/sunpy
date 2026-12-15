@@ -11,7 +11,7 @@ from decimal import Decimal
 from functools import partial
 
 
-__version__ = "1.22.1"
+__version__ = "1.22.3"
 __all__ = ["parse", "search", "findall", "with_pattern"]
 
 log = logging.getLogger(__name__)
@@ -227,7 +227,9 @@ def date_convert(
     if am is not None:
         am = groups[am]
         if am:
-            am = am.strip()
+            # matching is case-insensitive (re.IGNORECASE), so normalise the
+            # captured meridiem before the case-sensitive conversion below
+            am = am.strip().upper()
         if am == "AM" and H == 12:
             # correction for "12" hour functioning as "0" hour: 12:15 AM = 00:15 by 24 hr clock
             H -= 12
@@ -239,7 +241,7 @@ def date_convert(
 
     if tz is not None:
         tz = groups[tz]
-    if tz == "Z":
+    if tz and tz.strip().upper() == "Z":
         tz = FixedTzOffset(0, "UTC")
     elif tz:
         tz = tz.strip()
@@ -254,6 +256,8 @@ def date_convert(
                 tzh, tzm = tz[1], tz[2:4]
             else:
                 tzh, tzm = tz[1:3], tz[3:5]
+            if int(tzm) >= 60:
+                raise ValueError("timezone minute must be in 0..59")
             offset = int(tzm) + int(tzh) * 60
             if sign == "-":
                 offset = -offset
@@ -277,16 +281,19 @@ def strf_date_convert(x, _, type):
     is_date = any("%" + x in type for x in "aAwdbBmyYjUW")
     is_time = any("%" + x in type for x in "HIpMSfz")
 
-    dt = datetime.strptime(x, type)
     if "%y" not in type and "%Y" not in type:  # year not specified
-        dt = dt.replace(year=datetime.today().year)
+        # Parse against the current year rather than strptime's default of
+        # 1900, so that Feb 29 and %j day numbers resolve in the right year.
+        x = "%s %d" % (x, datetime.today().year)
+        type += " %Y"
+    dt = datetime.strptime(x, type)
 
     if is_date and is_time:
         return dt
     elif is_date:
         return dt.date()
     elif is_time:
-        return dt.time()
+        return dt.timetz()
     else:
         raise ValueError("Datetime not a date nor a time?")
 
@@ -308,7 +315,7 @@ dt_format_to_regex = {
     "%M": "[0-9]{2}",
     "%S": "[0-9]{2}",
     "%f": "[0-9]{1,6}",
-    "%z": "[+|-][0-9]{2}(:?[0-9]{2})?(:?[0-9]{2})?",
+    "%z": "[+|-][0-9]{2}(?::?[0-9]{2})?(?::?[0-9]{2})?",
     # "%Z": punt
     "%j": "[0-9]{1,3}",
     "%U": "[0-9]{1,2}",
@@ -345,7 +352,7 @@ class RepeatedNameError(ValueError):
 REGEX_SAFETY = re.compile(r"([?\\.[\]()*+^$!|])")
 
 # allowed field types
-ALLOWED_TYPES = set(list("nbox%fFegwWdDsSl") + ["t" + c for c in "ieahgcts"])
+ALLOWED_TYPES = set(list("nboxX%fFeEgGwWdDsSl") + ["t" + c for c in "ieahgcts"])
 
 
 def extract_format(format, extra_types):
@@ -696,7 +703,7 @@ class Parser(object):
 
         # figure type conversions, if any
         type = format["type"]
-        is_numeric = type and type in "n%fegdobx"
+        is_numeric = type and type in "n%fFegdobxEGX"
         conv = self._type_conversions
         if type in self._extra_types:
             type_converter = self._extra_types[type]
@@ -718,7 +725,7 @@ class Parser(object):
             s = r"(0[oO])?[0-7]+"
             conv[group] = int_convert(8)
             self._group_index += 1
-        elif type == "x":
+        elif type in ("x", "X"):
             s = r"(0[xX])?[0-9a-fA-F]+"
             conv[group] = int_convert(16)
             self._group_index += 1
@@ -726,17 +733,21 @@ class Parser(object):
             s = r"\d+(\.\d+)?%"
             self._group_index += 1
             conv[group] = percentage
-        elif type == "f":
+        elif type in ("f", "F"):
             # precision 0 formats without a decimal point (e.g. format(20.0, ".0f") == "20")
-            s = r"\d+" if format.get("precision") == "0" else r"\d*\.\d+"
-            conv[group] = convert_first(float)
-        elif type == "F":
-            s = r"\d+" if format.get("precision") == "0" else r"\d*\.\d+"
-            conv[group] = convert_first(Decimal)
-        elif type == "e":
+            # Non-capturing group so the shared "[-+ ]?" sign prefix (added below
+            # for numeric types) stays in front of the whole alternation. Without
+            # it, "[-+ ]?\d*\.\d+|nan|..." would bind the sign to the first branch
+            # only, breaking negative parsing. nan/inf match the e/g types too.
+            if format.get("precision") == "0":
+                s = r"(?:\d+|nan|NAN|inf|INF)"
+            else:
+                s = r"(?:\d*\.\d+|nan|NAN|inf|INF)"
+            conv[group] = convert_first(float if type == "f" else Decimal)
+        elif type in ("e", "E"):
             s = r"\d*\.\d+[eE][-+]?\d+|nan|NAN|[-+]?inf|[-+]?INF"
             conv[group] = convert_first(float)
-        elif type == "g":
+        elif type in ("g", "G"):
             s = r"\d+(\.\d+)?([eE][-+]?\d+)?|nan|NAN|[-+]?inf|[-+]?INF"
             self._group_index += 2
             conv[group] = convert_first(float)
@@ -754,6 +765,10 @@ class Parser(object):
         elif any(k in type for k in dt_format_to_regex):
             s = get_regex_for_datetime_format(type)
             conv[group] = partial(strf_date_convert, type=type)
+            # the generated pattern may contain capture groups of its own, so
+            # account for them - otherwise the fields after this one are read
+            # from the wrong match groups
+            self._group_index += re.compile(s).groups
         elif type == "ti":
             s = r"(\d{4}-\d\d-\d\d)((\s+|T)%s)?(Z|\s*[-+]\d\d:?\d\d)?" % TIME_PAT
             n = self._group_index

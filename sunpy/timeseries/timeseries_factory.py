@@ -6,6 +6,7 @@ import copy
 import os
 import pathlib
 from collections import OrderedDict
+from urllib.error import HTTPError
 from urllib.request import Request
 
 import fsspec
@@ -345,6 +346,9 @@ class TimeSeriesFactory(BasicRegistrationFactory):
                 else:
                     msg += "\nTo bypass these errors, set `allow_errors=True`."
                     raise type(e)(msg) from e
+            except HTTPError:
+                # HTTPError cannot be recreated from a single message argument
+                raise
             except Exception as e:
                 msg = f"Something went wrong: {e}"
                 raise type(e)(msg) from e

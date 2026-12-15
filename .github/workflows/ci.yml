@@ -75,6 +75,7 @@ jobs:
         - windows: py312
         - macos: py313
         - linux: py312-oldestdeps
+          toxdeps: tox-uv tox-pypi-filter pip
 
   docs:
     needs: [core]
