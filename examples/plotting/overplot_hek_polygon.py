@@ -66,4 +66,14 @@ ax.plot_coord(rotated_ch_boundary, color='c')
 ax.set_title('{:s}\n{:s}'.format(aia_map.name, ch['frm_specificid']))
 plt.colorbar()
 
+##############################################################################
+# We can now crop down the map to the smallest map containing all the
+# boundary points, using :meth:`.GenericMap.crop`.
+cropped_map = aia_map.crop(*rotated_ch_boundary)
+
+fig = plt.figure()
+ax = fig.add_subplot(projection=cropped_map)
+cropped_map.plot(axes=ax, clip_interval=(1, 99.99)*u.percent)
+ax.plot_coord(rotated_ch_boundary, color='c')
+
 plt.show()
