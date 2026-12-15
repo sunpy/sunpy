@@ -4,6 +4,7 @@ Test Composite Map
 import copy
 
 import matplotlib as mpl
+import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 
@@ -151,3 +152,15 @@ def test_set_levels_percent(composite_test_map):
 @figure_test
 def test_peek_composite_map(composite_test_map):
     composite_test_map.peek()
+
+
+def test_plot_composite_map_contours_preserves_title(composite_test_map):
+    composite_test_map = copy.deepcopy(composite_test_map)
+    composite_test_map.set_levels(1, np.arange(-75, 76, 25) << u.percent)
+    fig = plt.figure()
+    try:
+        ax = fig.add_subplot(projection=composite_test_map.get_map(0))
+        composite_test_map.plot(axes=ax, title="Custom Composite Title")
+        assert ax.get_title() == "Custom Composite Title"
+    finally:
+        plt.close(fig)
