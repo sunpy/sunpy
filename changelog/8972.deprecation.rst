@@ -1,0 +1,2 @@
+Deprecated `~sunpy.net.helio.hec.HECClient` and the ``sunpy.net.helio`` module.
+If you are using these clients, or have information on the maintenance status of the servers, please open an issue on GitHub.

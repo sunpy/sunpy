@@ -1,0 +1,4 @@
+Fixed a ``TypeError`` masking the original error when ``sunpy.timeseries.TimeSeries``
+failed to download a URL and the server responded with an HTTP error
+(e.g. ``urllib.error.HTTPError``), which cannot be re-created from a single
+message argument.

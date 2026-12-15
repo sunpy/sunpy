@@ -1,12 +1,8 @@
-import pytest
-
 from asdf.testing.helpers import roundtrip_object
 from astropy.time import Time
 
 # This registers TimeUTime in astropy.time.Time
 from sunpy.time import TimeUTime  # NOQA
-
-pytest.importorskip("asdf_astropy", "0.8.0")
 
 
 def assert_roundtrip_time(old):
