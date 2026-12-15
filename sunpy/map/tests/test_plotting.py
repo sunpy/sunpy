@@ -511,3 +511,86 @@ def test_degree_map_wcs_resample(carrington_map):
     # set() (astropy#20417), which is what rebinning does to the map WCS
     rebinned = carrington_map.rebin((2, 2))
     assert u.allclose(rebinned.scale[0], 2 * carrington_map.scale[0])
+
+
+@pytest.mark.parametrize(
+    ("method", "args", "kwargs"),
+    [
+        ("draw_grid", (), {"color": "black"}),
+        ("draw_limb", (), {"color": "red"}),
+        ("draw_extent", (), {"color": "red"}),
+        ("draw_quadrangle", ([20, 20] * u.pix,), {"width": 40 * u.pix, "height": 40 * u.pix, "edgecolor": "red"}),
+        ("draw_contours", ([10, 50] * u.percent,), {}),
+    ],
+)
+@figure_test
+def test_draw_methods_auto_format(aia171_test_map, method, args, kwargs):
+    fig = Figure()
+    ax = fig.add_subplot(projection=aia171_test_map)
+    ax.set_xlim(-0.5, aia171_test_map.data.shape[1] - 0.5)
+    ax.set_ylim(-0.5, aia171_test_map.data.shape[0] - 0.5)
+    getattr(aia171_test_map, method)(*args, axes=ax, **kwargs)
+    return fig
+
+
+@pytest.mark.parametrize(
+    ("method", "args", "kwargs"),
+    [
+        ("draw_grid", (), {}),
+        ("draw_limb", (), {}),
+        ("draw_extent", (), {}),
+        ("draw_quadrangle", ([20, 20] * u.pix,), {"width": 40 * u.pix, "height": 40 * u.pix}),
+        ("draw_contours", ([10, 50] * u.percent,), {}),
+    ],
+)
+def test_draw_methods_formatting_and_preservation(aia171_test_map, method, args, kwargs):
+    fig = Figure(figsize=(12, 4))
+    ax = fig.add_subplot(projection=aia171_test_map)
+    getattr(aia171_test_map, method)(*args, axes=ax, **kwargs)
+    assert ax.get_title() == aia171_test_map.latex_name
+    assert ax.coords[0].get_axislabel() == "Helioprojective Longitude (Solar-X)"
+    assert ax.coords[1].get_axislabel() == "Helioprojective Latitude (Solar-Y)"
+    assert ax.get_aspect() == 1.0
+
+    fig_custom = Figure()
+    ax_custom = fig_custom.add_subplot(projection=aia171_test_map)
+    ax_custom.set_title("Custom Title")
+    ax_custom.coords[0].set_axislabel("Custom X")
+    ax_custom.set_aspect(2)
+    getattr(aia171_test_map, method)(*args, axes=ax_custom, **kwargs)
+    assert ax_custom.get_title() == "Custom Title"
+    assert ax_custom.coords[0].get_axislabel() == "Custom X"
+    assert ax_custom.coords[1].get_axislabel() == "Helioprojective Latitude (Solar-Y)"
+    assert ax_custom.get_aspect() == 2.0
+
+
+def test_draw_after_plot_title_false_or_annotate_false(aia171_test_map):
+    fig1 = Figure()
+    ax1 = fig1.add_subplot(projection=aia171_test_map)
+    aia171_test_map.plot(axes=ax1, title=False)
+    aia171_test_map.draw_contours([10, 50] * u.percent, axes=ax1)
+    assert ax1.get_title() == ""
+    assert ax1.coords[0].get_axislabel() == "Helioprojective Longitude (Solar-X)"
+
+    fig2 = Figure()
+    ax2 = fig2.add_subplot(projection=aia171_test_map)
+    aia171_test_map.plot(axes=ax2, annotate=False)
+    aia171_test_map.draw_grid(axes=ax2)
+    aia171_test_map.draw_contours([10, 50] * u.percent, axes=ax2)
+    assert ax2.get_title() == ""
+    assert ax2.coords[0].get_axislabel() == ax2.coords[0].default_label
+    assert ax2.coords[1].get_axislabel() == ax2.coords[1].default_label
+
+    aia171_test_map.plot(axes=ax2, annotate=True)
+    assert ax2.get_title() == aia171_test_map.latex_name
+    assert ax2.coords[0].get_axislabel() == "Helioprojective Longitude (Solar-X)"
+    assert ax2.coords[1].get_axislabel() == "Helioprojective Latitude (Solar-Y)"
+
+
+def test_draw_contours_uses_plot_settings_title(aia171_test_map):
+    smap = copy.deepcopy(aia171_test_map)
+    smap.plot_settings["title"] = "Plot Settings Title"
+    fig = Figure()
+    ax = fig.add_subplot(projection=smap)
+    smap.draw_contours([10, 50] * u.percent, axes=ax)
+    assert ax.get_title() == "Plot Settings Title"

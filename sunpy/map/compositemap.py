@@ -416,6 +416,7 @@ class CompositeMap:
             axes.set_ylabel(axis_labels_from_ctype(self._maps[0].coordinate_system[1],
                                                    self._maps[0].spatial_units[1]))
             axes.set_title(title)
+        axes._sunpy_auto_formatted = True
 
         # Checklist to determine unused keywords in `matplot_args`
         unused_kwargs = set(matplot_args.keys())
