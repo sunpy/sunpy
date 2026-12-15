@@ -142,11 +142,8 @@ class GONGHalphaMap(GenericMap):
 
     @property
     def spatial_units(self):
-        """
-        Image coordinate units along the x and y axes (i.e. cunit1, cunit2).
-        """
         return SpatialPair(u.Unit(self.meta.get('cunit1', 'arcsec')),
-                                      u.Unit(self.meta.get('cunit2', 'arcsec')))
+                           u.Unit(self.meta.get('cunit2', 'arcsec')))
 
     @property
     def _earth_location(self):
@@ -267,11 +264,8 @@ class GONGMagnetogramMap(GenericMap):
 
     @property
     def spatial_units(self):
-        """
-        Image coordinate units along the x and y axes (i.e. cunit1, cunit2).
-        """
         return SpatialPair(u.Unit(self.meta.get("cunit1", "arcsec")),
-                                      u.Unit(self.meta.get("cunit2", "arcsec")))
+                           u.Unit(self.meta.get("cunit2", "arcsec")))
 
     @property
     def _earth_location(self):
