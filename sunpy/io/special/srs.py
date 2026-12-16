@@ -347,3 +347,4 @@ def _try_drop_empty_column(column_name_to_drop, data_lines, pattern_dict):
     # Return as titlecase
     column_list = [col.title() for col in column_list]
     return [" ".join(column_list)] + row_lines
+    

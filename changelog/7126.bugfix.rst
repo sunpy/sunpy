@@ -1,1 +1,0 @@
-Raise a ``ValueError`` in :func:`~sunpy.io.special.srs.read_srs` when a badly formatted SRS file produces unexpected extra columns.
