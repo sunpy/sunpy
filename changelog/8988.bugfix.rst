@@ -1,0 +1,1 @@
+Fix bug in `~sunpy.map.GenericMap` where calling `~sunpy.map.GenericMap.draw_contours` or other ``draw_*`` methods on their own was leaving the plot without standard formating. Now these methods applies the default title, axis labels, and equal aspect ratio unless already set
