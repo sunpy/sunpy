@@ -198,3 +198,29 @@ def test_tdec_colname_not_exist(data_lines, expected_pattern_dict):
     """
     with pytest.raises(ValueError, match="The column 'nonexistent_column_name' does not exist."):
         _ = srs._try_drop_empty_column('nonexistent_column_name', data_lines, expected_pattern_dict)
+
+
+def test_badly_formatted_srs(tmp_path):
+    bad_srs = (
+        ":Product: 19961209SRS.txt\n"
+        ":Issued: 1996 Dec 09 0030 UTC\n"
+        "# Prepared jointly by the U.S. Dept. of Commerce, NOAA,\n"
+        "# Space Environment Center and the U.S. Air Force.\n"
+        "#\n"
+        "JOINT USAF/NOAA SOLAR REGION SUMMARY\n"
+        "SRS NUMBER 344 ISSUED AT 0030Z ON 09 DEC 1996\n"
+        "REPORT COMPILED FROM DATA RECEIVED AT SWO ON 08 DEC\n"
+        "I.  REGIONS WITH SUNSPOTS.  LOCATIONS VALID AT 08/2400Z\n"
+        "NMBR LOCATION  LO  AREA  Z   LL   NN MAG TYPE\n"
+        "8003 S30E10   354  0010 BXO  04   04 BETA\n"
+        "IA. H-ALPHA PLAGES WITHOUT SPOTS.  LOCATIONS VALID AT 08/2400Z DEC\n"
+        "NMBR  LOCATION  LO\n"
+        "NONE\n"
+        "II. REGIONS DUE TO RETURN 09 DEC TO 11 DEC\n"
+        "NMBR LAT    L07997 N05   242\n"
+    )
+    path = tmp_path / "19961209SRS.txt"
+    path.write_text(bad_srs)
+
+    with pytest.raises(ValueError, match="Unexpected columns found in SRS table"):
+        srs.read_srs(path)
