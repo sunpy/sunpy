@@ -6,8 +6,8 @@ from astropy import units as u
 
 import sunpy.timeseries
 from sunpy.data.test import get_test_filepath
-from sunpy.time import TimeRange
 from sunpy.tests.helpers import figure_test
+from sunpy.time import TimeRange
 from sunpy.util.exceptions import SunpyUserWarning
 
 goes_fits_filepath_com = get_test_filepath('go1520120601.fits.gz')

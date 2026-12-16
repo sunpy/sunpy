@@ -211,7 +211,7 @@ class GenericTimeSeries:
         the _repr_html_ function.
         """
         if len(self._data) == 0:
-            return textwrap.dedent(f"""\
+            return textwrap.dedent("""\
                        SunPy TimeSeries
                        ----------------
                        This TimeSeries contains no data.""")
