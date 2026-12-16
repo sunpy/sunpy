@@ -9,6 +9,23 @@ Maps are created with `sunpy.map.Map`, which accepts files, URLs, ``(data, heade
 It returns a `~sunpy.map.GenericMap`, or a subclass for the instrument that took the data (see :ref:`map-sources`).
 All the methods and attributes of a map are documented in `~sunpy.map.GenericMap`.
 
+Pixel, array and world coordinates
+==================================
+
+Some ``Map`` methods use **pixel order** ``(x, y)`` (column, row) for positions and sizes expressed in pixel units (``u.pix``).
+:meth:`~sunpy.map.GenericMap.pixel_to_world` takes these coordinates and :meth:`~sunpy.map.GenericMap.world_to_pixel` returns them.
+The same convention applies to pixel corners in :meth:`~sunpy.map.GenericMap.submap`, dimensions in :meth:`~sunpy.map.GenericMap.resample` and :meth:`~sunpy.map.GenericMap.superpixel`, and the offset in :meth:`~sunpy.map.GenericMap.superpixel`.
+
+Operations inherited from `~ndcube.NDCube` use **array order** ``(y, x)`` (row, column) for ``map.shape``, slicing and the bin shape in :meth:`~sunpy.map.GenericMap.rebin`.
+Slice indices are unitless integers, while bin sizes can be integers or pixel quantities.
+
+For example, ``map.submap([1, 2] * u.pix, top_right=[4, 3] * u.pix)`` selects the same pixels as ``map[2:4, 1:5]``.
+The pixel coordinates include both corners, while the slice stops before row 4 and column 5.
+Both maps have shape ``(2, 4)`` (two rows and four columns).
+
+:meth:`~ndcube.NDCube.crop` and :meth:`~ndcube.NDCube.crop_by_values` take world coordinates in world axis order.
+See :ref:`ndcube's explanation of array, pixel and world axes <ndcube:axes_definitions>`.
+
 .. _map-operations:
 
 Masks, uncertainties and views

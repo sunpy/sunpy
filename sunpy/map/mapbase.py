@@ -298,7 +298,7 @@ class GenericMap(MapMetaMixin, NDCube, metaclass=GenericMapDeprecationMeta):
     Wavelength:          171.0 Angstrom
     Observation Date:    2011-06-07 06:33:02
     Exposure Time:               0.234256 s
-    Dimension:           [1024. 1024.] pix
+    Array Shape:         (1024, 1024)
     Coordinate System:   helioprojective
     Scale:                       [2.402792 2.402792] arcsec / pix
     Reference Pixel:     [511.5 511.5] pix
@@ -558,7 +558,7 @@ class GenericMap(MapMetaMixin, NDCube, metaclass=GenericMapDeprecationMeta):
                    Wavelength:\t\t {wave}
                    Observation Date:\t {date}
                    Exposure Time:\t\t {dt}
-                   Dimension:\t\t {dim}
+                   Array Shape:\t\t {shape}
                    Coordinate System:\t {coord}
                    Scale:\t\t\t {scale}
                    Reference Pixel:\t {refpix}
@@ -567,7 +567,7 @@ class GenericMap(MapMetaMixin, NDCube, metaclass=GenericMapDeprecationMeta):
                                meas=measurement, wave=wave,
                                date=self.date.strftime(TIME_FORMAT),
                                dt=dt,
-                               dim=u.Quantity(self.shape[::-1], 'pix'),
+                               shape=self.shape,
                                scale=u.Quantity(self.scale),
                                coord=self._coordinate_frame_name,
                                refpix=u.Quantity(self.reference_pixel),
@@ -1526,7 +1526,7 @@ class GenericMap(MapMetaMixin, NDCube, metaclass=GenericMapDeprecationMeta):
         Wavelength:          171.0 Angstrom
         Observation Date:    2011-06-07 06:33:02
         Exposure Time:       0.234256 s
-        Dimension:           [335. 335.] pix
+        Array Shape:         (335, 335)
         Coordinate System:   helioprojective
         Scale:               [2.402792 2.402792] arcsec / pix
         Reference Pixel:     [126.5 125.5] pix
@@ -1544,7 +1544,7 @@ class GenericMap(MapMetaMixin, NDCube, metaclass=GenericMapDeprecationMeta):
         Wavelength:          171.0 Angstrom
         Observation Date:    2011-06-07 06:33:02
         Exposure Time:       0.234256 s
-        Dimension:           [6. 6.] pix
+        Array Shape:         (6, 6)
         Coordinate System:   helioprojective
         Scale:               [2.402792 2.402792] arcsec / pix
         Reference Pixel:     [511.5 511.5] pix
@@ -1564,7 +1564,7 @@ class GenericMap(MapMetaMixin, NDCube, metaclass=GenericMapDeprecationMeta):
         Wavelength:          171.0 Angstrom
         Observation Date:    2011-06-07 06:33:02
         Exposure Time:       0.234256 s
-        Dimension:           [5. 5.] pix
+        Array Shape:         (5, 5)
         Coordinate System:   helioprojective
         Scale:               [2.402792 2.402792] arcsec / pix
         Reference Pixel:     [125.5 125.5] pix
@@ -1583,7 +1583,7 @@ class GenericMap(MapMetaMixin, NDCube, metaclass=GenericMapDeprecationMeta):
         Wavelength:          171.0 Angstrom
         Observation Date:    2011-06-07 06:33:02
         Exposure Time:       0.234256 s
-        Dimension:           [70. 69.] pix
+        Array Shape:         (69, 70)
         Coordinate System:   helioprojective
         Scale:               [2.402792 2.402792] arcsec / pix
         Reference Pixel:     [1.5 0.5] pix
