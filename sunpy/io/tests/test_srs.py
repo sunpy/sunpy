@@ -224,4 +224,3 @@ def test_badly_formatted_srs(tmp_path):
 
     with pytest.raises(ValueError, match="Unexpected columns found in SRS table"):
         srs.read_srs(path)
-        
