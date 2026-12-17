@@ -1,0 +1,31 @@
+.. _whatsnew-9.0:
+
+************************
+What's New in sunpy 9.0?
+************************
+
+The SunPy Project is pleased to announce version 9.0 of the ``sunpy`` core package.
+
+This page highlights some of the major changes in this release.
+
+.. contents::
+    :local:
+    :depth: 1
+
+Version 9.0 also includes many smaller improvements and bug fixes, described in the :ref:`changelog`.
+
+
+Updates to minimum dependencies
+===============================
+
+The minimum required versions of these packages have been updated:
+
+
+New Examples in the Gallery
+===========================
+
+This release includes new examples in the gallery:
+
+.. minigallery::
+
+   ../examples/plotting/hmi_vector_field.py
