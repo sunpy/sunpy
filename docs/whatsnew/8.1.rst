@@ -221,8 +221,8 @@ Switched the default version of the IGRF magnetic-field model from IGRF-13 to IG
 Added `~.impose_observer` to Assume Position of Observers
 =========================================================
 
-A new context manager `~.impose_observer` has been added which can be used in a similar manner to the existing `sunpy.coordinates.SphericalScreen` context manager but will impose a given location of an observer.
-This context manager is most useful when doing co-alignment or cross image analysis where there is a small but negligible change in observer location, for example, between two AIA images.
+A new context manager `~.impose_observer` has been added which can be used in a similar manner to the existing `sunpy.coordinates.SphericalScreen` context manager,  that allows you to temporarily assume a common observer location and observation time when performing coordinate transformations.
+This context manager is most useful when doing co-alignment or cross image analysis where there is a small but negligible change in observer location, for example, between two AIA images taken close together in time.
 
 This context manager builds on the ``astropy.coordinates.impose_frame_attributes`` context manager which was added in astropy 8.1.
 If you want to impose the value of any other frame attributes then that can be used.
