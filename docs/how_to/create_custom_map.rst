@@ -164,7 +164,7 @@ From these header MetaDict's that are generated, we can now create a custom map:
     Wavelength:          1000.0 Angstrom
     Observation Date:    2013-10-28 00:00:00
     Exposure Time:               Unknown
-    Dimension:           [10. 10.] pix
+    Array Shape:         (10, 10)
     Coordinate System:   helioprojective
     Scale:                       [2. 2.] arcsec / pix
     Reference Pixel:     [5. 5.] pix

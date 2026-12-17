@@ -53,7 +53,7 @@ To make sure this has all worked correctly, we can take a quick look at ``my_map
     Wavelength:          171.0 Angstrom
     Observation Date:    2011-06-07 06:33:02
     Exposure Time:               0.234256 s
-    Dimension:           [1024. 1024.] pix
+    Array Shape:         (1024, 1024)
     Coordinate System:   helioprojective
     Scale:                       [2.402792 2.402792] arcsec / pix
     Reference Pixel:     [511.5 511.5] pix
@@ -516,7 +516,7 @@ For example, the following returns the same information as in :ref:`sunpy-tutori
     Wavelength:          171.0 Angstrom
     Observation Date:    2011-06-07 06:33:02
     Exposure Time:               0.234256 s
-    Dimension:           [1024. 1024.] pix
+    Array Shape:         (1024, 1024)
     Coordinate System:   helioprojective
     Scale:                       [2.402792 2.402792] arcsec / pix
     Reference Pixel:     [511.5 511.5] pix

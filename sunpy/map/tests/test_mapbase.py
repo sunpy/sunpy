@@ -2526,6 +2526,7 @@ def test_print_map(generic_map):
     out_str = generic_map.__str__()
     assert isinstance(out_str, str)
     assert out_str in out_repr
+    assert "Array Shape:\t\t (3, 5)" in repr(generic_map[:3, :5])
 
 
 def test_parse_submap_quantity_inputs(aia171_test_map):
