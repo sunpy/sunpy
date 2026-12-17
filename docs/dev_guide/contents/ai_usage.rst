@@ -48,7 +48,7 @@ Each one still takes time for a maintainer to read, assess, and respond to, and 
 
 To protect that time, while still welcoming genuine new contributors, **pull requests from first-time contributors are automatically closed and the author is asked to introduce themselves before the pull request is considered**.
 This is not a judgement on the quality of your work, and it is not a rejection.
-It gives us a chance to get to know you and to understand why the change matters to you, which is the human context that automated submissions lack.
+It gives us a chance to get to know you and to understand what motivated you to make the change.
 
 If your pull request has been closed in this way, please join the `SunPy new contributors chat <https://matrix.to/#/#sunpy-new-contributors:openastronomy.org>`__ and post:
 
