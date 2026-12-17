@@ -7,6 +7,7 @@ from astropy import units as u
 import sunpy.timeseries
 from sunpy.data.test import get_test_filepath
 from sunpy.tests.helpers import figure_test
+from sunpy.time import TimeRange
 from sunpy.util.exceptions import SunpyUserWarning
 
 goes_fits_filepath_com = get_test_filepath('go1520120601.fits.gz')
@@ -143,3 +144,15 @@ def test_goes_ylim(goes_test_ts):
     fig, ax = plt.subplots()
     goes_test_ts.plot(ax)
     ax.set_ylim(1e-7, 1e-5)
+
+
+def test_observatory_empty_timeseries():
+    # Truncating to a range with no data gives a TimeSeries with no metadata,
+    # so there is no satellite number to read. This used to raise IndexError
+    # when the object was displayed.
+    ts_goes = sunpy.timeseries.TimeSeries(goes_fits_filepath_com, source='XRS')
+    empty = ts_goes.truncate(TimeRange('2050-01-01', '2050-01-02'))
+    assert len(empty.to_dataframe()) == 0
+    assert empty.observatory is None
+    assert "contains no data" in repr(empty)
+    assert "contains no data" in empty._repr_html_()

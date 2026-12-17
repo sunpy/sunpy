@@ -1,0 +1,1 @@
+Fix displaying a `~sunpy.timeseries.TimeSeries` that contains no data. Truncating to a range with no data in it, or otherwise ending up with an empty series, raised `IndexError` when the object was shown in a terminal or a notebook. An empty series now reports that it contains no data.
