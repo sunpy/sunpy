@@ -1,0 +1,1 @@
+Fixed the `CTYPE2` deprecation warning message to suggest `'HPLT-TAN'` instead of `'HPLN-TAN'`.
