@@ -1,3 +1,34 @@
+8.0.2 (2026-12-17)
+==================
+
+Bug Fixes
+---------
+
+- Fixed a bug where calling ``_repr_html_()`` on a single-column `.TimeSeries` raised a `TypeError`. (`#8706 <https://github.com/sunpy/sunpy/pull/8706>`__)
+- Fixed `~sunpy.net.fido_factory.UnifiedResponse.all_colnames` only returning column names from the first table in the response instead of all tables. (`#8714 <https://github.com/sunpy/sunpy/pull/8714>`__)
+- Fixed `~sunpy.map.GenericMap` silently ignoring a ``unit`` keyword argument passed to the constructor. (`#8872 <https://github.com/sunpy/sunpy/pull/8872>`__)
+- Fixed incorrect WCS rotation matrices when coordinate axes use different angular units. (`#8888 <https://github.com/sunpy/sunpy/pull/8888>`__)
+- Fixed :func:`~sunpy.physics.differential_rotation.differential_rotate` shifting the output of maps that do not cover the full disk by half a pixel on each axis. (`#8890 <https://github.com/sunpy/sunpy/pull/8890>`__)
+- Fixed `~sunpy.net.scraper.Scraper` to correctly handle local file URIs and URLs containing percent-encoded characters such as spaces. (`#8897 <https://github.com/sunpy/sunpy/pull/8897>`__)
+- Lyra and NoRH timeseries data are now cast to small endian byte order on load to prevent a warning from pandas. (`#8934 <https://github.com/sunpy/sunpy/pull/8934>`__)
+- Fixed a ``TypeError`` masking the original error when ``sunpy.timeseries.TimeSeries``
+  failed to download a URL and the server responded with an HTTP error
+  (e.g. ``urllib.error.HTTPError``), which cannot be re-created from a single
+  message argument. (`#8971 <https://github.com/sunpy/sunpy/pull/8971>`__)
+
+
+Documentation
+-------------
+
+- Documented the inaccuracy of the non-default synodic return option of :func:`sunpy.sun.models.differential_rotation`. (`#8720 <https://github.com/sunpy/sunpy/pull/8720>`__)
+
+
+Internal Changes
+----------------
+
+- Enable building Python 3.15 wheels. (`#8930 <https://github.com/sunpy/sunpy/pull/8930>`__)
+
+
 8.0.1 (2026-10-08)
 ==================
 
