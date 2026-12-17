@@ -9,9 +9,11 @@ import sunpy.data.sample
 import sunpy.map
 from sunpy.coordinates import propagate_with_solar_surface
 
+_MAP_SAMPLE_NAMES = ('AIA_171_IMAGE', 'HMI_LOS_IMAGE')
+
 
 class Creation:
-    params = ['AIA_171_IMAGE', 'HMI_LOS_IMAGE']
+    params = _MAP_SAMPLE_NAMES
     param_names = ['name']
 
     def setup(self, name):
@@ -19,6 +21,9 @@ class Creation:
 
     def time_create_map(self, name):
         sunpy.map.Map(self.filename)
+
+    def time_create_map_with_wcs(self, name):
+        return sunpy.map.Map(self.filename).wcs
 
     # Skipped due to a bug in pympler.asizeof
     # https://github.com/pympler/pympler/issues/151
@@ -30,6 +35,39 @@ class Creation:
         sunpy.map.Map(self.filename)
 
 
+class CreationFromArray:
+    """Measure map construction after the image data and metadata have been read."""
+
+    params = _MAP_SAMPLE_NAMES
+    param_names = ['name']
+
+    def setup(self, name):
+        source_map = sunpy.map.Map(getattr(sunpy.data.sample, name))
+        self.data = source_map.data
+        self.meta = source_map.meta
+
+    def time_create_map(self, name):
+        sunpy.map.Map(self.data, self.meta)
+
+
+class WCSAccess:
+    params = (_MAP_SAMPLE_NAMES, ['first', 'cached', 'after_edit'])
+    param_names = ['name', 'access']
+    # ASV runs setup once per timing sample. Time only one lookup per setup.
+    number = 1
+    repeat = 20
+
+    def setup(self, name, access):
+        self.map = sunpy.map.Map(getattr(sunpy.data.sample, name))
+        if access != 'first':
+            _ = self.map.wcs
+        if access == 'after_edit':
+            self.map.meta['crpix1'] += 1
+
+    def time_wcs(self, name, access):
+        return self.map.wcs
+
+
 class Resample:
     def setup_cache(self):
         aiamap = sunpy.map.Map(sunpy.data.sample.AIA_171_IMAGE)
@@ -37,6 +75,9 @@ class Resample:
 
     def time_resample(self, aiamap):
         aiamap.resample([100, 100] * u.pix)
+
+    def time_resample_with_wcs(self, aiamap):
+        return aiamap.resample([100, 100] * u.pix).wcs
 
     def peakmem_resample(self, aiamap):
         aiamap.resample([100, 100] * u.pix)
