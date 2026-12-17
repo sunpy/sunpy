@@ -86,7 +86,7 @@ Maintainers may also use AI tools to assist with review, triage, or debugging, b
 Examples of appropriate use:
 ----------------------------
 * A contributor uses AI to help diagnose a failing test or isolate a bug in a pull request they authored and understand
-* A contributor uses AI to help improve or reword PR summaries and or comments they have written
+* A contributor uses AI to help translate or improve PR summaries and or comments they have written
 * AI is used to suggest improvements to documentation, error messages, or small refactors, followed by careful human verification.
 * Maintainers use AI tools to summarize discussions, explore alternative implementations, or assist in reviewing well-scoped, clearly explained changes.
 
