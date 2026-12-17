@@ -1,0 +1,1 @@
+Add a section to the map reference docs explaining which `~sunpy.map.GenericMap` methods take pixel ``(x, y)`` order and which take array ``(y, x)`` order, and changed the map summary to report ``Array Shape`` in array order instead of ``Dimension`` in pixel order.
