@@ -151,3 +151,16 @@ def test_set_levels_percent(composite_test_map):
 @figure_test
 def test_peek_composite_map(composite_test_map):
     composite_test_map.peek()
+
+
+@pytest.mark.thread_unsafe(reason="CompositeMap.plot calls plt.sci")
+def test_composite_map_contours_annotate_false(composite_test_map):
+    comp = copy.deepcopy(composite_test_map)
+    comp.set_levels(0, [25, 50] << u.percent)
+    comp.set_levels(1, [25, 50] << u.percent)
+    fig = mpl.figure.Figure()
+    ax = fig.add_subplot(projection=comp.get_map(0))
+    comp.plot(axes=ax, annotate=False)
+    assert ax.get_title() == ""
+    assert ax.coords[0].get_axislabel() == ax.coords[0].default_label
+    assert ax.coords[1].get_axislabel() == ax.coords[1].default_label
