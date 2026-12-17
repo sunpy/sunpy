@@ -24,9 +24,8 @@ jobs:
       matrix:
         include:
           - branch: "main"
-          - branch: "7.0"
-          - branch: "7.1"
           - branch: "8.0"
+          - branch: "8.1"
     steps:
       - name: Trigger workflow dispatch for CI workflow
         uses: benc-uk/workflow-dispatch@d004979be141727c7a17c28f603e2facc40d0855 # v1.3.3
