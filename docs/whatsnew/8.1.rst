@@ -19,9 +19,28 @@ Updates to minimum dependencies
 
 The minimum required versions of these packages have been updated:
 
-  - astropy 7.2.3
-  - ndcube 2.4.3
+  - astropy >= 7.2.3
+  - aiobotocore >= 2.16.0
+  - asdf >= 4.1.0
+  - asdf-astropy >= 0.8.0
+  - boto3 >= 1.36.0
+  - contourpy >= 1.4.0
+  - dask >= 2025.1.0
+  - drms >= 0.9.0
+  - fsspec >= 2024.12.0
+  - h5netcdf >= 1.5.0
+  - h5py >= 3.13.0
+  - lxml >= 5.4.0
+  - opencv-python >= 4.11.0.86
+  - packaging >= 25.0
+  - scikit-image >= 0.25.0
+  - scipy >= 1.15.0
+  - tqdm >= 4.68.0
 
+And a new dependency ndcube >= 2.4.3 has been added.
+We bumped the astropy dependency slightly more aggressively than usual due to critical fixes for the ndcube work.
+
+sunpy 8.1 also builds binary wheels for Python 3.15 and is tested against Python 3.15.
 
 ``Map`` is now built on ``ndcube``
 ==================================
@@ -193,6 +212,22 @@ The following are deprecated and will be removed in a future release:
 * ``sunpy.util.decorators.check_arithmetic_compatibility`` is deprecated. Map arithmetic is now inherited from `ndcube.NDCube`, which checks its own operands.
   - Update this when it happens
 
+Default Magnetic Field Model Switches to IGRF-14
+================================================
+
+Switched the default version of the IGRF magnetic-field model from IGRF-13 to IGRF-14 when using the coordinate frames `~sunpy.coordinates.Geomagnetic`, `~sunpy.coordinates.SolarMagnetic`, and `~sunpy.coordinates.GeocentricSolarMagnetospheric`.
+
+
+Added `~.impose_observer` to Assume Position of Observers
+=========================================================
+
+A new context manager `~.impose_observer` has been added which can be used in a similar manner to the existing `sunpy.coordinates.SphericalScreen` context manager,  that allows you to temporarily assume a common observer location and observation time when performing coordinate transformations.
+This context manager is most useful when doing co-alignment or cross image analysis where there is a small but negligible change in observer location, for example, between two AIA images taken close together in time.
+
+This context manager builds on the ``astropy.coordinates.impose_frame_attributes`` context manager which was added in astropy 8.1.
+If you want to impose the value of any other frame attributes then that can be used.
+
+
 New Fido clients for Hinode SOT data
 ====================================
 
@@ -220,3 +255,24 @@ The client is chosen with ``a.Detector.fg`` or ``a.Detector.sp``, and adding ``a
     2011-12-13 06:04:39.000 2011-12-13 06:04:39.999        SOT HINODE    DARTS     1       FG
     <BLANKLINE>
     <BLANKLINE>
+
+``XRSClient`` Now Supports GOES-19 Data
+=======================================
+
+When searching for XRS data from the GOES series of satellites data from GOES-19 is now included in the results.
+
+Deprecation of the HELIO Client and ``sunpy.net.helio`` Module
+==============================================================
+
+The HELIO webservice has been unreliable for sometime, so we are planning on removing support for it.
+If you rely on it or know more information about it please comment on GitHub issue `#8779 <https://github.com/sunpy/sunpy/issues/8779>`__.
+
+New Examples in the Gallery
+===========================
+
+This release includes two new examples in the gallery:
+
+.. minigallery::
+
+   ../examples/plotting/hmi_vector_field.py
+   ../examples/map/cropping_a_map.py
