@@ -1,0 +1,1 @@
+Added a dedicated guide and reference page detailing the data-download clients supported by ``sunpy.net`` and their query attributes.
