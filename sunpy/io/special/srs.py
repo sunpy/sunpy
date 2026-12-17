@@ -109,6 +109,18 @@ def make_table(header, section_lines, supplementary_lines):
     for old_name, new_name in column_mapping.items():
         out_table.rename_column(old_name, new_name)
 
+    expected_columns = {
+        'ID', 'Number', 'Carrington Longitude', 'Area', 'Z',
+        'Longitudinal Extent', 'Number of Sunspots', 'Mag Type',
+        'Latitude', 'Longitude',
+    }
+    unexpected_columns = set(out_table.columns) - expected_columns
+    if unexpected_columns:
+        raise ValueError(
+            f"Unexpected columns found in SRS table: {sorted(unexpected_columns)}. "
+            "The SRS file may be badly formatted."
+        )
+
     # Define a Solar Hemisphere Unit
     a = {}
     u.def_unit(
