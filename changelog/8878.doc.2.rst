@@ -1,1 +1,0 @@
-Added a how-to guide on slicing a `~sunpy.map.Map` with array indices.

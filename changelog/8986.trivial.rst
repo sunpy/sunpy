@@ -1,1 +1,0 @@
-Fix the figure tests on the ``cimg/python:3.14`` CircleCI image by installing the system libraries opencv needs and adding the missing figure hashes.
