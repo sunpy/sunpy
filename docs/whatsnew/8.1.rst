@@ -14,6 +14,40 @@ This page highlights some of the major changes in this release.
 
 Version 8.1 also includes many smaller improvements and bug fixes, described in the :ref:`changelog`.
 
+This release of sunpy contains 165 commits in 80 merged pull requests closing 41 issues from 20 people, 11 of which are first-time contributors to sunpy.
+
+* 165 commits have been added since 8.0
+* 41 issues have been closed since 8.0
+* 80 pull requests have been merged since 8.0
+* 20 people have contributed since 8.0
+* 11 of which are new contributors
+
+The people who have contributed to the code for this release are:
+
+-  Alasdair Wilson
+-  Albert Y. Shih
+-  Bhuvan Somisetty  *
+-  Daragh M. Hollman
+-  Eesh Saxena  *
+-  Harshvardhan Lokare  *
+-  Ingo Michaelis  *
+-  Karl Hill  *
+-  Kumar Amityush
+-  Laura Hayes
+-  Mike German  *
+-  Nabil Freij
+-  Pragyaan Gaur  *
+-  Sahil Pojee  *
+-  Shane Maloney
+-  Shaurya Mulik  *
+-  Shawn Polson  *
+-  Soumyaranjan Dash  *
+-  Stuart J. Mumford
+-  Will Barnes
+
+Where a * indicates that this release contains their first contribution to sunpy.
+
+
 Updates to minimum dependencies
 ===============================
 
