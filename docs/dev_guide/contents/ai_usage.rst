@@ -73,7 +73,7 @@ This includes, but is not limited to:
 
 **AI assistance does not reduce the expected level of contributor effort.**
 Submissions that require maintainers to spend significant time understanding, validating, or correcting work that the contributor has not fully reviewed or understood place an unfair burden on already scarce project resources.
-Regardless of whether AI tools are used, the human contributor remains the clear owner of their contribution and is responsible for:
+Regardless of whether AI tools are used, the human contributor remains the owner of their contribution and is responsible for:
 
 * Understanding and being able to explain all changes in their own words
 * Ensuring, to the best of their ability and knowledge, correctness, scientific validity, and reproducibility
