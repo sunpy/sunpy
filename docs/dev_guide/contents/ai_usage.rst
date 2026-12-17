@@ -32,7 +32,6 @@ All pull requests **must** include the AI Assistance Disclosure checklist (liste
 
 This is automatically added to the pull request description when you open a pull request.
 If it is not automatically added to the pull request description (e.g. if using the GitHub API), then the contributor is responsible for manually adding the above checklist to the pull request description.
-Pull requests which fail to complete the AI Assistance Disclosure checklist **will be marked as draft and will not be reviewed until the checklist is completed**.
 Removing or failing to complete this checklist may be deemed a form of non-compliance.
 
 Repeated non-compliance may be considered a `code of conduct <https://sunpy.org/coc/>`__ violation.
