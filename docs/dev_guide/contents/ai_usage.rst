@@ -46,7 +46,7 @@ Like many open source projects, SunPy has seen a sharp increase in pull requests
 These often come from accounts with no prior involvement in the project, address problems that no user has reported, and are submitted by authors who cannot explain or follow up on the changes.
 Each one still takes time for a maintainer to read, assess, and respond to, and that time comes from a small team of mostly volunteers.
 
-To protect that time, while still welcoming genuine new contributors, pull requests from first-time contributors are automatically closed and the author is asked to introduce themselves before the pull request is considered.
+To protect that time, while still welcoming genuine new contributors, **pull requests from first-time contributors are automatically closed and the author is asked to introduce themselves before the pull request is considered**.
 This is not a judgement on the quality of your work, and it is not a rejection.
 It gives us a chance to get to know you and to understand why the change matters to you, which is the human context that automated submissions lack.
 
