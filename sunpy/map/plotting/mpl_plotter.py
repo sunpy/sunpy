@@ -17,7 +17,7 @@ from sunpy.coordinates.utils import get_rectangle_coordinates
 from sunpy.map.maputils import _clip_interval, _handle_norm
 from sunpy.util import grid_perimeter
 from sunpy.util.exceptions import SunpyUserWarning, warn_deprecated, warn_user
-from sunpy.visualization import axis_labels_from_ctype, peek_show, wcsaxes_compat
+from sunpy.visualization import axis_labels_from_wcs, peek_show, wcsaxes_compat
 from sunpy.visualization.colormaps import cm as sunpy_cm
 from sunpy.visualization.visualization import _PrecomputedPixelCornersTransform
 
@@ -540,9 +540,9 @@ class MapPlotter:
 
             # WCSAxes has unit identifiers on the tick labels, so no need
             # to add unit information to the label
-            ctype = axes.wcs.wcs.ctype
-            axes.coords[0].set_axislabel(axis_labels_from_ctype(ctype[0], None))
-            axes.coords[1].set_axislabel(axis_labels_from_ctype(ctype[1], None))
+            for coord, label in zip(axes.coords, axis_labels_from_wcs(axes.wcs)):
+                if label is not None:
+                    coord.set_axislabel(label)
 
         # Take a deep copy here so that a norm in imshow_kwargs doesn't get modified
         # by setting it's vmin and vmax
@@ -563,39 +563,51 @@ class MapPlotter:
 
         # Disable autoalignment if it is not necessary
         # TODO: revisit tolerance value
-        if autoalign is True and axes.wcs.wcs.compare(self.smap.wcs.wcs, tolerance=0.01):
+        if autoalign is True and wcsaxes_compat.compare_wcs(axes.wcs, self.smap.wcs.wcs) is True:
             autoalign = False
 
         if autoalign in {True, 'image'}:
             ny, nx = self.smap.data.shape
             pixel_perimeter = grid_perimeter(nx, ny) - 0.5
 
-            transform = axes.get_transform(self.smap.wcs) - axes.transData
-            with warnings.catch_warnings():
-                warnings.filterwarnings('ignore', category=SunpyUserWarning)
-                data_perimeter = transform.transform(pixel_perimeter)
-            if not np.all(np.isfinite(data_perimeter)):
-                if autoalign == 'image':
-                    raise RuntimeError("Cannot draw an autoaligned image at all due to its coordinates. "
-                                       "Try specifying autoalign=mesh.")
-                autoalign = 'mesh'
-            else:
-                min_x, min_y = np.min(data_perimeter, axis=0)
-                max_x, max_y = np.max(data_perimeter, axis=0)
+            try:
+                transform = axes.get_transform(self.smap.wcs) - axes.transData
+            except (TypeError, ValueError):
+                # A transform between the map WCS and the axes WCS cannot be
+                # constructed (e.g. the axes WCS is a non-FITS APE-14 WCS
+                # without an identifiable celestial frame), so autoalignment
+                # is not possible
+                warn_user("Unable to autoalign the map to the axes WCS, so the map "
+                          "will be plotted without autoalignment. The map data may "
+                          "not correctly align with the coordinate axes.")
+                autoalign = False
 
-                data_corners = data_perimeter[[0, ny, nx + ny, nx + 2*ny], :]
-                if not (np.allclose([min_x, min_y], np.min(data_corners, axis=0))
-                        and np.allclose([max_x, max_y], np.max(data_corners, axis=0))):
+            if autoalign in {True, 'image'}:
+                with warnings.catch_warnings():
+                    warnings.filterwarnings('ignore', category=SunpyUserWarning)
+                    data_perimeter = transform.transform(pixel_perimeter)
+                if not np.all(np.isfinite(data_perimeter)):
                     if autoalign == 'image':
-                        warn_user("Cannot draw all of the autoaligned image due to the warping required. "
-                                  "Specifying autoalign=mesh is recommended.")
-                    else:
-                        autoalign = 'mesh'
-            if autoalign == 'mesh':
-                log.info("Using mesh-based autoalignment")
-            elif autoalign is True:
-                log.info("Using image-based autoalignment")
-                autoalign = 'image'
+                        raise RuntimeError("Cannot draw an autoaligned image at all due to its coordinates. "
+                                           "Try specifying autoalign=mesh.")
+                    autoalign = 'mesh'
+                else:
+                    min_x, min_y = np.min(data_perimeter, axis=0)
+                    max_x, max_y = np.max(data_perimeter, axis=0)
+
+                    data_corners = data_perimeter[[0, ny, nx + ny, nx + 2*ny], :]
+                    if not (np.allclose([min_x, min_y], np.min(data_corners, axis=0))
+                            and np.allclose([max_x, max_y], np.max(data_corners, axis=0))):
+                        if autoalign == 'image':
+                            warn_user("Cannot draw all of the autoaligned image due to the warping required. "
+                                      "Specifying autoalign=mesh is recommended.")
+                        else:
+                            autoalign = 'mesh'
+                if autoalign == 'mesh':
+                    log.info("Using mesh-based autoalignment")
+                elif autoalign is True:
+                    log.info("Using image-based autoalignment")
+                    autoalign = 'image'
 
         if autoalign == 'image':
             # Draw the image, but revert to the prior data limits because matplotlib does not account for the transform
@@ -689,7 +701,7 @@ class MapPlotter:
             raise TypeError("The axes need to be an instance of WCSAxes. "
                             "To fix this pass set the `projection` keyword "
                             "to this map when creating the axes.")
-        elif warn_different_wcs and not axes.wcs.wcs.compare(self.smap.wcs.wcs, tolerance=0.01):
+        elif warn_different_wcs and wcsaxes_compat.compare_wcs(axes.wcs, self.smap.wcs.wcs) is False:
             warn_user('The map world coordinate system (WCS) is different from the axes WCS. '
                       'The map data axes may not correctly align with the coordinate axes. '
                       'To automatically transform the data to the coordinate axes, specify '

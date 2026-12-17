@@ -3217,6 +3217,20 @@ def test_generic_map_constructed_from_wrapped_wcs(simple_map):
     )
 
 
+@pytest.mark.parametrize("autoalign", [True, False])
+def test_plot_on_sliced_low_level_wcs_axes(simple_map, autoalign):
+    # Regression test for https://github.com/sunpy/sunpy/issues/8416
+    # Plotting a map on axes backed by a non-FITS (APE-14) WCS should not fail
+    sliced_wcs = SlicedLowLevelWCS(simple_map.wcs, (slice(1, None), slice(2, None)))
+    fig = plt.figure()
+    ax = fig.add_subplot(projection=sliced_wcs)
+    simple_map.plot(axes=ax, autoalign=autoalign)
+    # The axis labels should be derived through the WCS API
+    assert ax.coords[0].get_axislabel() == 'Helioprojective Longitude (Solar-X)'
+    assert ax.coords[1].get_axislabel() == 'Helioprojective Latitude (Solar-Y)'
+    plt.close(fig)
+
+
 @pytest.fixture
 def simple_map_2():
     """

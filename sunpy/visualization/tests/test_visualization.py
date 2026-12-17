@@ -4,7 +4,7 @@ import astropy.units as u
 from astropy.wcs import WCS
 
 from sunpy.tests.helpers import figure_test
-from sunpy.visualization import show_hpr_impact_angle
+from sunpy.visualization import axis_labels_from_wcs, show_hpr_impact_angle
 
 
 @figure_test
@@ -46,3 +46,37 @@ def test_show_hpr_impact_angle():
     ax2.set_title("Changed to show impact angle")
 
     return fig
+
+
+def test_axis_labels_from_wcs():
+    wcs = WCS({
+        'ctype1': 'HPLN-TAN',
+        'ctype2': 'HPLT-TAN',
+        'cdelt1': 1,
+        'cdelt2': 1,
+        'cunit1': 'arcsec',
+        'cunit2': 'arcsec',
+        'crpix1': 5,
+        'crpix2': 5,
+        'crval1': 0,
+        'crval2': 0,
+    })
+    assert axis_labels_from_wcs(wcs) == ['Helioprojective Longitude (Solar-X)',
+                                         'Helioprojective Latitude (Solar-Y)']
+
+
+def test_axis_labels_from_wcs_unknown_physical_type():
+    wcs = WCS({
+        'ctype1': 'RA---TAN',
+        'ctype2': 'DEC--TAN',
+        'cdelt1': 1,
+        'cdelt2': 1,
+        'cunit1': 'deg',
+        'cunit2': 'deg',
+        'crpix1': 5,
+        'crpix2': 5,
+        'crval1': 0,
+        'crval2': 0,
+    })
+    # There are no SunPy-specific labels for these physical types
+    assert axis_labels_from_wcs(wcs) == [None, None]

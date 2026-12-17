@@ -1,0 +1,1 @@
+Fixed a crash when plotting a map on axes backed by a non-FITS (APE-14) WCS, such as a sliced WCS produced by ndcube.
