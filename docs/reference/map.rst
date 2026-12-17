@@ -12,21 +12,24 @@ All the methods and attributes of a map are documented in `~sunpy.map.GenericMap
 Pixel, array and world coordinates
 ==================================
 
-Some ``Map`` methods use **pixel order** ``(x, y)`` (column, row) for positions and sizes expressed in pixel units (``u.pix``).
-:meth:`~sunpy.map.GenericMap.pixel_to_world` takes these coordinates and :meth:`~sunpy.map.GenericMap.world_to_pixel` returns them.
-The same convention applies to pixel corners in :meth:`~sunpy.map.GenericMap.submap`, dimensions in :meth:`~sunpy.map.GenericMap.resample` and :meth:`~sunpy.map.GenericMap.superpixel`, and the offset in :meth:`~sunpy.map.GenericMap.superpixel`.
+Maps use three coordinate conventions array, pixel and world see :ref:`ndcube's guide<ndcube:axes_definitions>` for more information.
 
-`~ndcube.NDCube` based slicing and :meth:`~sunpy.map.GenericMap.rebin` take inputs in **array order** ``(y, x)`` (row, column).
-Slicing takes unitless integer indices in ``map[rows, columns]``, and :meth:`~sunpy.map.GenericMap.rebin` takes a bin shapes in array order ``(rows, columns)`` as integers or pixel quantities.
-The ``map.shape`` attribute reports the number of rows and columns in the same order.
+The :meth:`map.wcs.pixel_to_world <astropy.wcs.WCS.pixel_to_world>` takes unitless pixel coordinates in **pixel order** ``(x, y)`` (column, row).
+:meth:`map.wcs.world_to_pixel <astropy.wcs.WCS.world_to_pixel>` returns unitless coordinates in the same order.
+Use pixel quantities (``u.pix``) in this order for pixel corners in :meth:`~sunpy.map.GenericMap.submap`, dimensions and offset in :meth:`~sunpy.map.GenericMap.resample` and :meth:`~sunpy.map.GenericMap.superpixel`.
 
-For example, ``map.submap([1, 2] * u.pix, top_right=[4, 3] * u.pix)`` selects the same pixels as ``map[2:4, 1:5]``.
+
+Slicing and :meth:`~sunpy.map.GenericMap.rebin` follow the `~ndcube.NDCube` convention of **array order** ``(y, x)`` (row, column).
+Map slicing takes unitless integer slice bounds in array order, e.g. ``map[2:4, 1:5]`` and integers or pixel quantities for the bin shape in :meth:`~sunpy.map.GenericMap.rebin`.
+The :attr:`map.shape <sunpy.map.GenericMap.shape>` attribute gives the number of rows and columns in that order and :meth:`map.wcs.array_index_to_world <astropy.wcs.WCS.array_index_to_world>` take unitless integer indices in array order.
+For example, ``map.wcs.array_index_to_world(2, 4)`` and ``map.wcs.pixel_to_world(4, 2)`` both give the world coordinate of the center of ``map.data[2, 4]``.
+
+Similarly, ``map.submap([1, 2] * u.pix, top_right=[4, 3] * u.pix)`` selects the same pixels as ``map[2:4, 1:5]``.
 The pixel coordinates include both corners, while the slice stops before row 4 and column 5.
 Both maps have shape ``(2, 4)`` (two rows and four columns).
 
-:meth:`~ndcube.NDCube.crop` takes world coordinates as high-level objects such as `~astropy.coordinates.SkyCoord`,
-and :meth:`~ndcube.NDCube.crop_by_values` takes quantities in world axis order.
-See :ref:`ndcube's explanation of array, pixel and world axes <ndcube:axes_definitions>`.
+Finally, :meth:`~sunpy.map.GenericMap.crop` takes world coordinates as high-level objects such as `~astropy.coordinates.SkyCoord` and `~astropy.time.Time`,
+and :meth:`~sunpy.map.GenericMap.crop_by_values` takes quantities in world axis order.
 
 .. _map-operations:
 
