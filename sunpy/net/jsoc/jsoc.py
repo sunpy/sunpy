@@ -47,6 +47,14 @@ class JSOCResponse(QueryResponseTable):
         super().__init__(*args, **kwargs)
         self._original_num_rows = len(self)
 
+    def path_format_keys(self):
+        """
+        Returns the supported path formatting keys for JSOC responses.
+
+        `~sunpy.net.jsoc.JSOCClient` only supports the ``{file}`` keyword.
+        """
+        return {'file'}
+
 
 class JSOCClient(BaseClient):
     """
@@ -387,7 +395,8 @@ class JSOCClient(BaseClient):
         jsoc_response : `~sunpy.net.jsoc.jsoc.JSOCResponse` object
             A response object
         path : `str`
-            Path to save data to, defaults to SunPy download dir
+            Path to save data to, defaults to SunPy download dir. Only the
+            ``{file}`` formatting keyword is supported.
         progress : `bool`, optional
             If `True` show a progress bar showing how many of the total files
             have been downloaded. If `False`, no progress bar will be shown.
@@ -466,7 +475,8 @@ class JSOCClient(BaseClient):
             `~drms.ExportRequest` objects or `str` request IDs or lists
             returned by `~sunpy.net.jsoc.jsoc.JSOCClient.request_data`.
         path : `str`
-            Path to save data to, defaults to SunPy download dir.
+            Path to save data to, defaults to SunPy download dir. Only the
+            ``{file}`` formatting keyword is supported.
         progress : `bool`, optional
             If `True` show a progress bar showing how many of the total files
             have been downloaded. If `False`, no progress bar will be shown.

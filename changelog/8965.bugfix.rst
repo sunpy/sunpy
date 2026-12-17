@@ -1,0 +1,1 @@
+Override `~sunpy.net.jsoc.JSOCResponse.path_format_keys` to return ``{'file'}``, matching the only path formatting keyword supported by `~sunpy.net.jsoc.JSOCClient`.
