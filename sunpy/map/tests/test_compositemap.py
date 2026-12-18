@@ -100,6 +100,19 @@ def test_remove_composite_map(composite_test_map):
         composite_test_map.get_map(1)
 
 
+@pytest.mark.parametrize(('zorder', 'expected_zorder'), [(None, 0), (4, 4)])
+def test_add_map_to_empty_composite(aia171_test_map, hmi_test_map, zorder, expected_zorder):
+    composite = sunpy.map.CompositeMap(aia171_test_map)
+    removed_map = composite.remove_map(0)
+
+    composite.add_map(removed_map, zorder=zorder)
+    composite.add_map(hmi_test_map)
+
+    assert composite.get_map(0) is aia171_test_map
+    assert composite.get_map(1) is hmi_test_map
+    assert composite.get_zorder() == [expected_zorder, expected_zorder + 10]
+
+
 def test_get_composite_map(composite_test_map, aia171_test_map, hmi_test_map):
     assert composite_test_map.get_map(0) == aia171_test_map
     assert composite_test_map.get_map(1) == hmi_test_map

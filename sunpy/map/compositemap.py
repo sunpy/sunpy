@@ -92,7 +92,7 @@ class CompositeMap:
             transparent images.
         """
         if zorder is None:
-            zorder = max([m.zorder for m in self._maps]) + 10
+            zorder = max(m.zorder for m in self._maps) + 10 if self._maps else 0
 
         amap.zorder = zorder
         amap.alpha = alpha
