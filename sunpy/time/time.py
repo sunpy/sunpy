@@ -318,7 +318,7 @@ def _variables_for_parse_time_docstring():
 @add_common_docstring(**_variables_for_parse_time_docstring())
 def parse_time(time_string, *, format=None, **kwargs):
     """
-    Takes a time input and will parse and return a `astropy.time.Time`.
+    Takes a time input and will parse and return a `~astropy.time.Time`.
 
     Parameters
     ----------
@@ -327,17 +327,17 @@ def parse_time(time_string, *, format=None, **kwargs):
 
     format : `str`, optional
         Specifies the format user has provided the time_string in.
-        We support the same formats as `astropy.time.Time`, which are::
+        We support the same formats as `~astropy.time.Time`, which are::
 
           >>> list(astropy.time.Time.FORMATS)
           {astropy_time_formats}
 
     **kwargs :
-        Additional keyword arguments are passed to `astropy.time.Time`
+        Additional keyword arguments are passed to `~astropy.time.Time`
 
     Returns
     -------
-    `astropy.time.Time`
+    `~astropy.time.Time`
         `~astropy.time.Time` corresponding to input time string.
 
     Examples
@@ -350,7 +350,7 @@ def parse_time(time_string, *, format=None, **kwargs):
 
     Notes
     -----
-    Additional keyword arguments can be passed to `astropy.time.Time`
+    Additional keyword arguments can be passed to `~astropy.time.Time`
 
     The list of time formats are show by the following examples::
 
