@@ -38,7 +38,8 @@ from sunpy.util.config import get_and_create_download_dir
 
 cor2_file = hvpy.save_file(hvpy.getJP2Image(parse_time('2014/05/15 07:54').datetime,
                                             hvpy.DataSource.COR2_A.value),
-                           get_and_create_download_dir() + "/COR2.jp2")
+                           get_and_create_download_dir() + "/COR2.jp2",
+                           overwrite=True)
 cor2_map = sunpy.map.Map(cor2_file)
 
 ###############################################################################
