@@ -395,9 +395,12 @@ class TimeRange:
         """
         Return all partial days contained within the time range.
         """
-        delta = self.end.to_datetime().date() - self.start.to_datetime().date()
+        start_date = self.start.to_datetime().date()
+        delta = self.end.to_datetime().date() - start_date
+        # Step in calendar days, not in fixed 86400 s TimeDeltas, so that a day
+        # containing a leap second does not shift every later date by a second.
         dates = [
-            parse_time(self.start.strftime('%Y-%m-%d')) + TimeDelta(i*u.day)
+            parse_time((start_date + timedelta(days=i)).isoformat())
             for i in range(delta.days + 1)
         ]
         return dates

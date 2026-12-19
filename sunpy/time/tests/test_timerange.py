@@ -300,6 +300,21 @@ def test_get_dates_daylist_less_24_hours():
     assert daylist[1] == day_two
 
 
+@pytest.mark.parametrize(("start", "end", "expected"), [
+    # Ordinary year boundary, no leap second.
+    ("2018-12-31T12:00:00", "2019-01-01T12:00:00", ["2018-12-31", "2019-01-01"]),
+    # 2016-12-31 has a leap second (23:59:60).
+    ("2016-12-31T12:00:00", "2017-01-01T12:00:00", ["2016-12-31", "2017-01-01"]),
+    ("2016-12-30T12:00:00", "2017-01-02T12:00:00",
+     ["2016-12-30", "2016-12-31", "2017-01-01", "2017-01-02"]),
+])
+def test_get_dates_across_year_boundary(start, end, expected):
+    # Each date should be midnight of a consecutive calendar day, whether or
+    # not a leap second falls in the range.
+    dates = sunpy.time.TimeRange(start, end).get_dates()
+    assert [date.isot for date in dates] == [f"{day}T00:00:00.000" for day in expected]
+
+
 def test_intersects():
     tr1 = sunpy.time.TimeRange('2020-01-01', '2020-01-02')
     tr2 = sunpy.time.TimeRange('2020-01-03', '2020-01-04')
