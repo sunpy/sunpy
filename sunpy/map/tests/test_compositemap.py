@@ -100,6 +100,21 @@ def test_remove_composite_map(composite_test_map):
         composite_test_map.get_map(1)
 
 
+def test_add_map_to_empty_composite_map(composite_test_map, aia171_test_map, hmi_test_map):
+    # Removing the last map leaves an empty composite map, and adding a map back
+    # to it must use a default zorder instead of raising ValueError (#9006)
+    composite_test_map.remove_map(0)
+    composite_test_map.remove_map(0)
+    assert composite_test_map.get_alpha() == []
+
+    composite_test_map.add_map(aia171_test_map)
+    assert composite_test_map.get_map(0) == aia171_test_map
+    assert aia171_test_map.zorder == 0
+
+    composite_test_map.add_map(hmi_test_map, zorder=5)
+    assert hmi_test_map.zorder == 5
+
+
 def test_get_composite_map(composite_test_map, aia171_test_map, hmi_test_map):
     assert composite_test_map.get_map(0) == aia171_test_map
     assert composite_test_map.get_map(1) == hmi_test_map
