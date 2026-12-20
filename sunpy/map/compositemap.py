@@ -84,7 +84,9 @@ class CompositeMap:
         zorder : `int`
             The index to use when determining where the map should lie along
             the z-axis; maps with higher z-orders appear above maps with lower
-            z-orders.
+            z-orders. If not given, the map is placed above the maps already in
+            the composite map, or at a z-order of 0 if the composite map is
+            empty.
         alpha : `float`
             Opacity at which the map should be displayed. An alpha value of 0
             results in a fully transparent image while an alpha value of 1
@@ -92,7 +94,7 @@ class CompositeMap:
             transparent images.
         """
         if zorder is None:
-            zorder = max([m.zorder for m in self._maps]) + 10
+            zorder = max((m.zorder for m in self._maps), default=-10) + 10
 
         amap.zorder = zorder
         amap.alpha = alpha
