@@ -514,3 +514,21 @@ def test_validate_meta_interleaved(basic_1_md, overlap_and_interleave_with_basic
     concatenated = concatenated.concatenate(overlap_and_interleave_with_basic_1_md)
     with pytest.warns(SunpyUserWarning, match='Metadata entries 0 and 1 contain interleaved data.'):
         assert concatenated._validate_meta(concatenated)
+
+
+def test_eq_non_metadata(basic_1_md):
+    assert (basic_1_md == None) is False  # noqa: E711
+    assert (basic_1_md != None) is True  # noqa: E711
+
+
+def test_time_range_empty():
+    md = TimeSeriesMetaData()
+    with pytest.raises(ValueError, match="no metadata entries"):
+        _ = md.time_range
+
+
+def test_remove_columns_does_not_mutate_shared_lists(basic_1_md):
+    original_cols = list(basic_1_md.metadata[0][1])
+    shared = copy.copy(basic_1_md)
+    shared._remove_columns(original_cols[0])
+    assert basic_1_md.metadata[0][1] == original_cols

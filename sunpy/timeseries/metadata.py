@@ -133,6 +133,8 @@ class TimeSeriesMetaData:
         -------
         `bool`
         """
+        if not isinstance(other, TimeSeriesMetaData):
+            return NotImplemented
         match = True
         if len(self.metadata) == len(other.metadata):
             for i in range(0, len(self.metadata)):
@@ -501,6 +503,8 @@ class TimeSeriesMetaData:
         """
         Returns the `~sunpy.time.TimeRange` of the entire timeseries metadata.
         """
+        if not self.metadata:
+            raise ValueError("TimeSeriesMetaData contains no metadata entries.")
         start = self.metadata[0][0].start
         end = self.metadata[0][0].end
         for metatuple in self.metadata:
@@ -525,14 +529,15 @@ class TimeSeriesMetaData:
         # Create a new list with all metadata entries without colnames
         reduced = []
         for metatuple in self.metadata:
+            colnames_copy = list(metatuple[1])
             # Check each colname
             for colname in colnames:
-                if colname in metatuple[1]:
-                    # Removed from the list.
-                    metatuple[1].remove(colname)
+                if colname in colnames_copy:
+                    # Remove from the copied list so shared instances are not mutated.
+                    colnames_copy.remove(colname)
             # Add the column if it still has some columns listed
-            if len(metatuple[1]) > 0:
-                reduced.append(metatuple)
+            if len(colnames_copy) > 0:
+                reduced.append((metatuple[0], colnames_copy, metatuple[2]))
 
         # Update the original list
         self.metadata = reduced
