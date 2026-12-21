@@ -651,13 +651,24 @@ class GenericTimeSeries:
             [self._data.copy(), *list(series.to_dataframe() for series in others)], **kwargs
         )
 
-        # Add all the new units to the dictionary.
+        # Duplicate times are dropped keeping the values from this timeseries,
+        # which comes first in the concatenation.
+        if kwargs.get("axis", 0) in (0, "index"):
+            data = data[~data.index.duplicated(keep="first")]
+
+        # Merge the units, keeping the unit from the first timeseries that has
+        # each column and rejecting conflicting units for the same column.
         units = OrderedDict()
-        units.update(self.units)
-        units.update(
-            {k: v for unit in list(series.units for series in others) for k, v in unit.items()}
-        )
-        units = {k: v for k, v in units.items() if k in data.columns}
+        for series in [self, *others]:
+            for column, unit in series.units.items():
+                if column not in data.columns:
+                    continue
+                if column in units and units[column] != unit:
+                    raise ValueError(
+                        f"Column {column!r} has conflicting units: "
+                        f"{units[column]} and {unit}."
+                    )
+                units[column] = unit
 
         # If sources match then build similar TimeSeries.
         if all(self.__class__ == series.__class__ for series in others):
