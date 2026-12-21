@@ -389,6 +389,65 @@ def test_generic_construction_concatenation():
     assert len(ts_concat.meta.metadata) == 2
 
 
+def test_concatenate_duplicate_times_keeps_first():
+    times = parse_time(["2016-10-01T05:00:00", "2016-10-01T05:01:00", "2016-10-01T05:02:00"])
+    units = {"intensity": u.W / u.m**2}
+    ts_1 = sunpy.timeseries.TimeSeries(
+        DataFrame({"intensity": [1, 2, 3]}, index=times), MetaDict({"key": "value"}), units)
+    ts_2 = sunpy.timeseries.TimeSeries(
+        DataFrame({"intensity": [10, 20, 30]}, index=times), MetaDict({"key": "value"}), units)
+
+    concatenated = ts_1.concatenate(ts_2)
+
+    df = concatenated.to_dataframe()
+    assert df.index.is_unique
+    assert list(df["intensity"]) == [1, 2, 3]
+
+
+def test_concatenate_overlapping_times_keeps_first():
+    times = parse_time(["2016-10-01T05:00:00", "2016-10-01T05:01:00",
+                        "2016-10-01T05:02:00", "2016-10-01T05:03:00"])
+    units = {"intensity": u.W / u.m**2}
+    ts_1 = sunpy.timeseries.TimeSeries(
+        DataFrame({"intensity": [1, 2, 3]}, index=times[:3]), MetaDict({"key": "value"}), units)
+    ts_2 = sunpy.timeseries.TimeSeries(
+        DataFrame({"intensity": [20, 30, 40]}, index=times[1:]), MetaDict({"key": "value"}), units)
+
+    concatenated = ts_1.concatenate(ts_2)
+
+    df = concatenated.to_dataframe()
+    assert df.index.is_unique
+    assert list(df.index) == list(times)
+    assert list(df["intensity"]) == [1, 2, 3, 40]
+
+
+def test_concatenate_conflicting_units_raises():
+    times = parse_time(["2016-10-01T05:00:00", "2016-10-01T05:01:00"])
+    ts_1 = sunpy.timeseries.TimeSeries(
+        DataFrame({"intensity": [1, 2]}, index=times), MetaDict({"key": "value"}),
+        {"intensity": u.W / u.m**2})
+    ts_2 = sunpy.timeseries.TimeSeries(
+        DataFrame({"intensity": [3, 4]}, index=times), MetaDict({"key": "value"}),
+        {"intensity": u.ct})
+
+    with pytest.raises(ValueError, match="conflicting units"):
+        ts_1.concatenate(ts_2)
+
+
+def test_concatenate_equivalent_units():
+    times = parse_time(["2016-10-01T05:00:00", "2016-10-01T05:01:00"])
+    ts_1 = sunpy.timeseries.TimeSeries(
+        DataFrame({"intensity": [1, 2]}, index=times), MetaDict({"key": "value"}),
+        {"intensity": u.W / u.m**2})
+    ts_2 = sunpy.timeseries.TimeSeries(
+        DataFrame({"intensity": [3, 4]}, index=times), MetaDict({"key": "value"}),
+        {"intensity": u.W * u.m**-2})
+
+    concatenated = ts_1.concatenate(ts_2)
+
+    assert concatenated.units["intensity"] == u.W / u.m**2
+
+
 @pytest.fixture
 def column_quantity(eve_test_ts):
     # Get the astropy Quantity of values from a column
