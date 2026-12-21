@@ -1,7 +1,6 @@
 """
 This module provides metadata support for `~sunpy.timeseries.TimeSeries`.
 """
-import copy
 import itertools
 from collections.abc import Iterable
 
@@ -91,25 +90,25 @@ class TimeSeriesMetaData:
                 isinstance(timerange, TimeRange) and
                     isinstance(colnames, list)):
                 # Given a single metadata entry as a dictionary with additional timerange and colnames.
-                self.metadata.append((timerange, colnames, meta))
+                self.metadata.append(self._copy_entry((timerange, colnames, meta)))
             elif isinstance(meta, tuple):
                 # Given a single metadata entry as a tuple.
                 if isinstance(meta[0], TimeRange) and isinstance(meta[1], list) and isinstance(meta[2], dict | MetaDict):
-                    self.metadata.append(meta)
+                    self.metadata.append(self._copy_entry(meta))
                 else:
                     raise ValueError("Invalid parameters passed in the meta")
             elif isinstance(meta, list):
                 # Given a complex metadata list (of tuples)
                 for meta_tuple in meta:
                     if isinstance(meta_tuple[0], TimeRange) and isinstance(meta_tuple[1], list) and isinstance(meta_tuple[2], dict | MetaDict):
-                        self.metadata.append(meta_tuple)
+                        self.metadata.append(self._copy_entry(meta_tuple))
                     else:
                         raise ValueError("Invalid parameters passed in the meta")
         else:
             # In the event no metadata dictionary is sent we default to something usable
             if isinstance(timerange, TimeRange):
                 if isinstance(colnames, list):
-                    self.metadata.append((timerange, colnames, MetaDict()))
+                    self.metadata.append((timerange, list(colnames), MetaDict()))
                 else:
                     self.metadata.append((timerange, [], MetaDict()))
                     warn_user("No time range given for metadata. "
@@ -118,6 +117,12 @@ class TimeSeriesMetaData:
             else:
                 raise ValueError("You cannot create a TimeSeriesMetaData "
                                  "object without specifying a TimeRange")
+
+    @staticmethod
+    def _copy_entry(entry):
+        # A tuple copy is shallow, so the column list and MetaDict would still
+        # be shared between instances.
+        return (entry[0], list(entry[1]), MetaDict(entry[2]))
 
     def __eq__(self, other):
         """
@@ -133,14 +138,9 @@ class TimeSeriesMetaData:
         -------
         `bool`
         """
-        match = True
-        if len(self.metadata) == len(other.metadata):
-            for i in range(0, len(self.metadata)):
-                if self.metadata[i] != other.metadata[i]:
-                    match = False
-        else:
-            match = False
-        return match
+        if not isinstance(other, TimeSeriesMetaData):
+            return NotImplemented
+        return self.metadata == other.metadata
 
     def __ne__(self, other):
         """
@@ -156,7 +156,10 @@ class TimeSeriesMetaData:
         -------
         `bool`
         """
-        return not self == other
+        result = self.__eq__(other)
+        if result is NotImplemented:
+            return result
+        return not result
 
     def append(self, timerange, columns, metadata, **kwargs):
         """
@@ -188,7 +191,7 @@ class TimeSeriesMetaData:
             raise ValueError('Incorrect datetime or data for append to TimeSeriesMetaData.')
 
         # Prepare tuple to append.
-        new_metadata = (timerange, columns, metadata)
+        new_metadata = (timerange, list(columns), metadata)
 
         # Check this isn't a duplicate entry (same TR and comnames)
         duplicate = False
@@ -272,7 +275,7 @@ class TimeSeriesMetaData:
         # Extract the relevant metadata entries
         metadata = []
         for i in indices:
-            metadata.append(copy.copy(self.metadata[i]))
+            metadata.append(self._copy_entry(self.metadata[i]))
 
         # Return a TimeSeriesMetaData object
         return TimeSeriesMetaData(meta=metadata)
@@ -330,7 +333,7 @@ class TimeSeriesMetaData:
                 for key in keys:
                     if curkey.lower() == key.lower():
                         metadict.update({key: value})
-            metadata.append((entry[0], entry[1], metadict))
+            metadata.append(self._copy_entry((entry[0], entry[1], metadict)))
 
         # Return a TimeSeriesMetaData object
         return TimeSeriesMetaData(meta=metadata)
@@ -362,8 +365,8 @@ class TimeSeriesMetaData:
                             "Please provide a TimeSeriesMetaData object or "
                             "an iterable containing TimeSeriesMetaData objects.")
 
-        # Create a copy of the metadata
-        meta = TimeSeriesMetaData(copy.copy(self.metadata))
+        # Create a copy of the metadata, the constructor copies each entry.
+        meta = TimeSeriesMetaData(self.metadata)
 
         # Append each metadata entry of each TimeSeriesMetaData object from the iterable
         # to the original TimeSeriesMetaData object.
@@ -499,8 +502,11 @@ class TimeSeriesMetaData:
     @property
     def time_range(self):
         """
-        Returns the `~sunpy.time.TimeRange` of the entire timeseries metadata.
+        Returns the `~sunpy.time.TimeRange` of the entire timeseries metadata,
+        or `None` if there is no metadata.
         """
+        if not self.metadata:
+            return None
         start = self.metadata[0][0].start
         end = self.metadata[0][0].end
         for metatuple in self.metadata:
@@ -525,14 +531,10 @@ class TimeSeriesMetaData:
         # Create a new list with all metadata entries without colnames
         reduced = []
         for metatuple in self.metadata:
-            # Check each colname
-            for colname in colnames:
-                if colname in metatuple[1]:
-                    # Removed from the list.
-                    metatuple[1].remove(colname)
+            remaining = [colname for colname in metatuple[1] if colname not in colnames]
             # Add the column if it still has some columns listed
-            if len(metatuple[1]) > 0:
-                reduced.append(metatuple)
+            if remaining:
+                reduced.append((metatuple[0], remaining, metatuple[2]))
 
         # Update the original list
         self.metadata = reduced
