@@ -461,13 +461,10 @@ class TimeSeriesFactory(BasicRegistrationFactory):
 
         # Concatenate the timeseries into one if specified.
         concatenate = kwargs.get("concatenate", False)
-        if concatenate:
-            # Merge all these timeseries into one.
-            full_timeseries = new_timeseries.pop(0)
-            for timeseries in new_timeseries:
-                full_timeseries = full_timeseries.concatenate(timeseries)
-
-            new_timeseries = [full_timeseries]
+        if concatenate and len(new_timeseries) > 1:
+            # Merge all these timeseries into one in a single call, rather
+            # than repeatedly copying the accumulated data.
+            new_timeseries = [new_timeseries[0].concatenate(new_timeseries[1:])]
 
         # Only return single time series, not in a list if we only have one.
         if len(new_timeseries) == 1:
