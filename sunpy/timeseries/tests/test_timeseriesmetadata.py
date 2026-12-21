@@ -413,6 +413,63 @@ def test_equality(basic_1_md, basic_2_md, basic_ascending_append_md):
     assert basic_1_md != basic_ascending_append_md
 
 
+def test_equality_with_other_types(basic_1_md):
+    other = None
+    assert basic_1_md != other
+    assert not basic_1_md == other
+    assert basic_1_md != 'not metadata'
+    assert not basic_1_md == 'not metadata'
+
+
+def test_time_range_empty():
+    assert TimeSeriesMetaData([]).time_range is None
+
+
+def test_constructor_copies_entries():
+    tr = TimeRange('2010-01-01 13:59:57.468999', '2010-01-02 13:59:56.091999')
+    colnames = ['column1']
+    metadict = MetaDict({'key': 'value'})
+    md = TimeSeriesMetaData([(tr, colnames, metadict)])
+
+    colnames.append('column2')
+    metadict['key2'] = 'value2'
+
+    assert md.metadata[0][1] == ['column1']
+    assert 'key2' not in md.metadata[0][2]
+
+
+def test_find_returns_independent_copy(basic_1_md):
+    found = basic_1_md.find()
+    found.metadata[0][1].remove('column1')
+    found.metadata[0][2]['new_key'] = 'new_value'
+
+    assert basic_1_md.metadata[0][1] == ['column1', 'column2']
+    assert 'new_key' not in basic_1_md.metadata[0][2]
+
+
+def test_get_returns_independent_copy(basic_1_md):
+    got = basic_1_md.get('md1_key1')
+    got._remove_columns('column1')
+
+    assert basic_1_md.metadata[0][1] == ['column1', 'column2']
+
+
+def test_concatenate_does_not_share_entries(basic_1_md, basic_2_md):
+    concatenated = basic_1_md.concatenate(basic_2_md)
+    concatenated._remove_columns('column1')
+
+    assert basic_1_md.metadata[0][1] == ['column1', 'column2']
+    assert basic_2_md.metadata[0][1] == ['column1', 'column2']
+
+
+def test_append_copies_columns(basic_1_md, basic_2_md):
+    appended = copy.deepcopy(basic_1_md)
+    appended.append(*basic_2_md.metadata[0])
+    appended._remove_columns('column1')
+
+    assert basic_2_md.metadata[0][1] == ['column1', 'column2']
+
+
 def test_to_string_basic(basic_1_md):
     default_str = basic_1_md.to_string()
     assert isinstance(default_str, str)
