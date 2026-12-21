@@ -1,0 +1,5 @@
+Fixed `~sunpy.timeseries.TimeSeries.concatenate` not removing duplicate times and
+silently overwriting conflicting column units. Duplicate times are now dropped
+keeping the values from the original time series, a ``ValueError`` is raised when
+the inputs disagree on a column's unit, and concatenating many files is done in a
+single merge instead of repeated copies.
