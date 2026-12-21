@@ -1,0 +1,4 @@
+Fixed `~sunpy.timeseries.TimeSeriesMetaData` sharing mutable state between
+instances. `~sunpy.timeseries.TimeSeriesMetaData.time_range` now returns `None`
+when there is no metadata, and comparing it to a non-`TimeSeriesMetaData` object
+no longer raises.
