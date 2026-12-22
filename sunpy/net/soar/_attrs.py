@@ -180,7 +180,7 @@ def _(wlk, attr, params) -> None:
 
 @walker.add_applier(SOOP)
 def _(wlk, attr, params) -> None:
-    params.append(f"soop_name='{attr.value}'")
+    params.append(f"soop_name LIKE '%{attr.value}%'")
 
 
 @walker.add_applier(a.Detector)
