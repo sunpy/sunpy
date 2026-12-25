@@ -1,0 +1,10 @@
+[tool.pytest]
+minversion = "8.0"
+addopts = [ "-v" ]
+testpaths = [
+    "tests"
+    ]
+filterwarnings = [
+    'error',
+    'ignore::UserWarning',
+    ]
