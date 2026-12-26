@@ -92,7 +92,9 @@ class CompositeMap:
             transparent images.
         """
         if zorder is None:
-            zorder = max([m.zorder for m in self._maps]) + 10
+            # An empty composite (e.g. after removing its last map) starts
+            # again from the default zorder of the first map.
+            zorder = max([m.zorder for m in self._maps], default=-10) + 10
 
         amap.zorder = zorder
         amap.alpha = alpha

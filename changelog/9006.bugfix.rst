@@ -1,0 +1,1 @@
+Fixed `~sunpy.map.CompositeMap.add_map` raising a `ValueError` when adding a map to an empty composite map.

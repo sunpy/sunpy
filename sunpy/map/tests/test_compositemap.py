@@ -151,3 +151,15 @@ def test_set_levels_percent(composite_test_map):
 @figure_test
 def test_peek_composite_map(composite_test_map):
     composite_test_map.peek()
+
+
+def test_add_map_to_empty_composite_map(composite_test_map, aia171_test_map):
+    # Regression test for gh-9006: adding a map to a composite that was
+    # emptied by remove_map() should not raise, and the added map should
+    # get the default zorder of a first map.
+    composite_test_map = copy.deepcopy(composite_test_map)  # for thread safety
+    composite_test_map.remove_map(0)
+    composite_test_map.remove_map(0)
+    composite_test_map.add_map(aia171_test_map)
+    assert composite_test_map.get_map(0) == aia171_test_map
+    assert composite_test_map.get_zorder(0) == 0
