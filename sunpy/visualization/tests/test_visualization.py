@@ -1,10 +1,12 @@
+import pytest
 from matplotlib.figure import Figure
 
 import astropy.units as u
 from astropy.wcs import WCS
 
+import sunpy.coordinates  # NOQA: F401
 from sunpy.tests.helpers import figure_test
-from sunpy.visualization import show_hpr_impact_angle
+from sunpy.visualization import axis_labels_from_ctype, show_hpr_impact_angle
 
 
 @figure_test
@@ -46,3 +48,19 @@ def test_show_hpr_impact_angle():
     ax2.set_title("Changed to show impact angle")
 
     return fig
+
+@pytest.mark.parametrize("ctypes", [
+    ["HGLN-CAR", "HGLT-CAR"],
+    ["CRLN-CAR", "CRLT-CAR"],
+    ["HPLN-TAN", "HPLT-TAN"],
+    ["HRLN-CAR", "HRLT-CAR"],
+    ["SOLX", "SOLY"],
+])
+def test_axis_labels_from_physical_type(ctypes):
+    wcs = WCS(naxis=2)
+    wcs.wcs.ctype = ctypes
+    for ctype, physical_type in zip(ctypes, wcs.world_axis_physical_types):
+        assert axis_labels_from_ctype(physical_type, None) == axis_labels_from_ctype(ctype, None)
+
+def test_axis_labels_none():
+    assert axis_labels_from_ctype(None, None) == ""

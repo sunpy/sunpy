@@ -10,6 +10,7 @@ from matplotlib.transforms import Transform
 import astropy.units as u
 from astropy.visualization.wcsaxes import CoordinateHelper
 from astropy.wcs.utils import pixel_to_pixel
+from astropy.wcs.wcsapi import HighLevelWCSWrapper
 
 __all__ = ['peek_show', "axis_labels_from_ctype", "show_hpr_impact_angle"]
 
@@ -37,7 +38,7 @@ def axis_labels_from_ctype(ctype, unit):
     Parameters
     ----------
     ctype : `str`
-        Coordinate type.
+        Coordinate type, either a FITS ``CTYPE`` or an APE-14 physical type.
     unit : `str`, `None`
         Required unit. If `None` no unit is added to the label.
 
@@ -46,7 +47,8 @@ def axis_labels_from_ctype(ctype, unit):
     `str`
         "Axis Label [Unit]"
     """
-    ctype_short = ctype[:4]
+    if ctype is None:
+        return ""
 
     labels = {'HGLN': 'Heliographic Longitude',
               'CRLN': 'Carrington Longitude',
@@ -58,12 +60,27 @@ def axis_labels_from_ctype(ctype, unit):
               'CRLT': 'Latitude',
               'HPLT': 'Helioprojective Latitude (Solar-Y)',
               'HRLT': 'Helioprojective Declination',
-              'SOLY': 'Heliocentric Y'}
+              'SOLY': 'Heliocentric Y',
+
+              'custom:pos.heliocentric.x': 'Heliocentric X',
+              'custom:pos.heliocentric.y': 'Heliocentric Y',
+              'custom:pos.helioprojective.lon': 'Helioprojective Longitude (Solar-X)',
+              'custom:pos.helioprojective.lat': 'Helioprojective Latitude (Solar-Y)',
+              'custom:pos.heliographic.stonyhurst.lon': 'Heliographic Longitude',
+              'custom:pos.heliographic.carrington.lon': 'Carrington Longitude',
+              'custom:pos.heliographic.stonyhurst.lat': 'Latitude',
+              'custom:pos.heliographic.carrington.lat': 'Latitude',
+              'custom:pos.helioprojectiveradial.lon': 'Helioprojective Position Angle',
+              'custom:pos.helioprojectiveradial.lat': 'Helioprojective Declination'}
+
+    if ctype in labels:
+        ctype_short = ctype
+    else:
+        ctype_short = ctype[:4]
 
     label = labels.get(ctype_short, f"{ctype}")
     if unit is not None:
         label += f' [{unit}]'
-
     return label
 
 
@@ -117,7 +134,7 @@ class _PrecomputedPixelCornersTransform(Transform):
     def __init__(self, axes, data_wcs):
         super().__init__()
         self.data_y, self.data_x = np.indices(np.array(data_wcs.array_shape) + 1) - 0.5
-        self.axes_x, self.axes_y = pixel_to_pixel(data_wcs, axes.wcs, self.data_x, self.data_y)
+        self.axes_x, self.axes_y = pixel_to_pixel(data_wcs, HighLevelWCSWrapper(axes.wcs), self.data_x, self.data_y)
 
     def transform_non_affine(self, values):
         ix, iy = np.ceil(values).astype(int).T

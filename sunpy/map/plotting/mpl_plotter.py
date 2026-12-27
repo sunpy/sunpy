@@ -540,9 +540,9 @@ class MapPlotter:
 
             # WCSAxes has unit identifiers on the tick labels, so no need
             # to add unit information to the label
-            ctype = axes.wcs.wcs.ctype
-            axes.coords[0].set_axislabel(axis_labels_from_ctype(ctype[0], None))
-            axes.coords[1].set_axislabel(axis_labels_from_ctype(ctype[1], None))
+            physical_types = axes.wcs.world_axis_physical_types
+            axes.coords[0].set_axislabel(axis_labels_from_ctype(physical_types[0], None))
+            axes.coords[1].set_axislabel(axis_labels_from_ctype(physical_types[1], None))
 
         # Take a deep copy here so that a norm in imshow_kwargs doesn't get modified
         # by setting it's vmin and vmax
@@ -563,7 +563,7 @@ class MapPlotter:
 
         # Disable autoalignment if it is not necessary
         # TODO: revisit tolerance value
-        if autoalign is True and axes.wcs.wcs.compare(self.smap.wcs.wcs, tolerance=0.01):
+        if autoalign is True and hasattr(axes.wcs, "wcs") and axes.wcs.wcs.compare(self.smap.wcs.wcs, tolerance=0.01):
             autoalign = False
 
         if autoalign in {True, 'image'}:
@@ -689,7 +689,7 @@ class MapPlotter:
             raise TypeError("The axes need to be an instance of WCSAxes. "
                             "To fix this pass set the `projection` keyword "
                             "to this map when creating the axes.")
-        elif warn_different_wcs and not axes.wcs.wcs.compare(self.smap.wcs.wcs, tolerance=0.01):
+        elif warn_different_wcs and (not hasattr(axes.wcs, "wcs") or not axes.wcs.wcs.compare(self.smap.wcs.wcs, tolerance=0.01)):
             warn_user('The map world coordinate system (WCS) is different from the axes WCS. '
                       'The map data axes may not correctly align with the coordinate axes. '
                       'To automatically transform the data to the coordinate axes, specify '

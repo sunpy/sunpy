@@ -12,6 +12,7 @@ from matplotlib.figure import Figure
 import astropy.units as u
 from astropy.coordinates import SkyCoord
 from astropy.wcs import WCS
+from astropy.wcs.wcsapi import SlicedLowLevelWCS
 
 import sunpy
 import sunpy.coordinates
@@ -511,3 +512,21 @@ def test_degree_map_wcs_resample(carrington_map):
     # set() (astropy#20417), which is what rebinning does to the map WCS
     rebinned = carrington_map.rebin((2, 2))
     assert u.allclose(rebinned.scale[0], 2 * carrington_map.scale[0])
+
+
+@pytest.mark.parametrize("autoalign", [True, 'mesh'])
+def test_plot_non_fits_wcs_axes(aia171_test_map, autoalign):
+    sliced_wcs = SlicedLowLevelWCS(aia171_test_map.wcs, np.s_[10:, 10:])
+    ax = Figure().add_subplot(projection=sliced_wcs)
+    
+    aia171_test_map.plot(axes=ax, autoalign=autoalign)
+    assert ax.coords[0].get_axislabel() == 'Helioprojective Longitude (Solar-X)'
+    # The axes start 10 pixels into the map
+    assert u.allclose(ax.dataLim.min, -10.5)
+
+def test_non_fits_wcs_plot_warning(aia171_test_map):
+    sliced_wcs = SlicedLowLevelWCS(aia171_test_map.wcs, np.s_[10:, 10:])
+    ax = Figure().add_subplot(projection=sliced_wcs)
+
+    with pytest.warns(SunpyUserWarning, match='is different from the axes WCS'):
+        aia171_test_map.plot(axes=ax, autoalign=False)
