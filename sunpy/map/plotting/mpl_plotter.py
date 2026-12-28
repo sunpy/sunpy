@@ -329,16 +329,25 @@ class MapPlotter:
         """
         Apply default title and axis labels if not already set.
         """
+        # Store the marker on axes.title so axes.clear()/cla() resets it automatically
+        if getattr(axes.title, '_sunpy_auto_formatted', False):
+            return
+
         # Apply the default title if one is not already set
-        if axes.get_title() == "":
-            axes.set_title(self.plot_settings.get('title', self.smap.latex_name))
+        if not any(axes.get_title(loc=loc) for loc in ('center', 'left', 'right')):
+            title = self.plot_settings.get('title', self.smap.latex_name)
+            if title:
+                axes.set_title(title)
 
         # Apply the default axis label if one is not already set
-        for coord, ctype in zip(axes.coords, axes.wcs.wcs.ctype):
-            if coord.get_axislabel() == coord.default_label:
-                # WCSAxes has unit identifiers on the tick labels, so no need
-                # to add unit information to the label
-                coord.set_axislabel(axis_labels_from_ctype(ctype, None))
+        if hasattr(axes.wcs, 'wcs'):
+            for coord, ctype in zip(axes.coords, axes.wcs.wcs.ctype):
+                if coord.get_axislabel() == coord.default_label:
+                    # WCSAxes has unit identifiers on the tick labels, so no need
+                    # to add unit information to the label
+                    coord.set_axislabel(axis_labels_from_ctype(ctype, None))
+
+        axes.title._sunpy_auto_formatted = True
 
     def draw_contours(self, levels, axes=None, *, fill=False, **contour_args):
         """
@@ -545,6 +554,8 @@ class MapPlotter:
 
         if annotate:
             self._auto_format_plot(axes)
+        else:
+            axes.title._sunpy_auto_formatted = True
 
         if title is False:
             title = ""

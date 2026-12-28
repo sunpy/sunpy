@@ -164,3 +164,20 @@ def test_plot_composite_map_contours_preserves_title(composite_test_map):
         assert ax.get_title() == "Custom Composite Title"
     finally:
         plt.close(fig)
+
+    fig_no_title = plt.figure()
+    try:
+        ax_no_title = fig_no_title.add_subplot(projection=composite_test_map.get_map(0))
+        composite_test_map.plot(axes=ax_no_title, title="")
+        assert ax_no_title.get_title() == ""
+    finally:
+        plt.close(fig_no_title)
+
+    fig_no_annot = plt.figure()
+    try:
+        ax_no_annot = fig_no_annot.add_subplot(projection=composite_test_map.get_map(0))
+        composite_test_map.plot(axes=ax_no_annot, annotate=False)
+        assert ax_no_annot.get_title() == ""
+        assert ax_no_annot.coords[0].get_axislabel() == "custom:pos.helioprojective.lon"
+    finally:
+        plt.close(fig_no_annot)
