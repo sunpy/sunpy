@@ -261,17 +261,45 @@ def add_rotation_function(name, *, allowed_orders,
 
         _rotation_registry[name] = _rotation_method(function=wrapper,
                                                     allowed_orders=set(allowed_orders))
-
-        # Add the docstring of the rotation function to the docstring of affine_transform
-        affine_transform.__doc__ += (f"\n    **Specific notes for the '{name}' rotation method:**"
-                                     f"\n{wrapper.__doc__}")
+        _rotation_notes[name] = wrapper.__doc__
+        _update_rotation_docstrings()
 
         return wrapper
     return decorator
 
 
+_affine_transform_doc_template = affine_transform.__doc__
 _rotation_method = namedtuple('_rotation_method', ['function', 'allowed_orders'])
 _rotation_registry = {}
+_rotation_notes = {}
+_rotation_doc_targets = {}
+_rotation_function_names = ""
+
+
+def _format_rotation_function_names():
+    return ", ".join([f"``'{name}'``" for name in _rotation_registry])
+
+
+def _update_rotation_docstrings():
+    global _rotation_function_names
+    _rotation_function_names = _format_rotation_function_names()
+    notes = "".join(
+        f"\n    **Specific notes for the '{name}' rotation method:**\n{doc}"
+        for name, doc in _rotation_notes.items()
+        if doc and doc.strip()
+    )
+    affine_transform.__doc__ = (
+        _affine_transform_doc_template.format(rotation_function_names=_rotation_function_names)
+        + notes
+    )
+    for func, template in _rotation_doc_targets.items():
+        func.__doc__ = template.format(rotation_function_names=_rotation_function_names)
+
+
+def _register_rotation_docstring(func):
+    _rotation_doc_targets[func] = func.__doc__
+    func.__doc__ = func.__doc__.format(rotation_function_names=_rotation_function_names)
+    return func
 
 
 @add_rotation_function("scipy", allowed_orders=range(6),
@@ -412,10 +440,3 @@ def _rotation_cv2(image, matrix, shift, order, missing, clip):
     return cv2.warpAffine(adjusted_image, trans, np.flip(adjusted_image.shape),
                           flags=order_to_use | cv2.WARP_INVERSE_MAP,
                           borderMode=cv2.BORDER_CONSTANT, borderValue=missing)
-
-
-# Generate the string with allowable rotation-function names for use in docstrings
-_rotation_function_names = ", ".join([f"``'{name}'``" for name in _rotation_registry])
-# Insert into the docstring for affine_transform. We cannot use the add_common_docstring decorator
-# due to what would be a circular loop in definitions.
-affine_transform.__doc__ = affine_transform.__doc__.format(rotation_function_names=_rotation_function_names)

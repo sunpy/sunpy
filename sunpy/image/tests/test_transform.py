@@ -5,7 +5,13 @@ from matplotlib.figure import Figure
 from astropy.coordinates.matrix_utilities import rotation_matrix
 
 from sunpy.data.test import get_test_filepath
-from sunpy.image.transform import _rotation_registry, affine_transform
+from sunpy.image.transform import (
+    _rotation_notes,
+    _rotation_registry,
+    _update_rotation_docstrings,
+    add_rotation_function,
+    affine_transform,
+)
 from sunpy.tests.helpers import figure_test, skip_opencv, skip_skimage
 from sunpy.util import SunpyUserWarning
 
@@ -351,3 +357,67 @@ def test_endian(method, order, rot30):
     rot_swapped = affine_transform(swapped, rot30, order=order, method=method, missing=0)
 
     assert compare_results(rot_native, rot_swapped)
+
+
+def test_add_rotation_function_updates_docstrings():
+    from sunpy.map import GenericMap
+
+    orig_affine_doc = affine_transform.__doc__
+    orig_rotate_doc = GenericMap.rotate.__doc__
+    method_name = "_test_custom_rot"
+
+    try:
+        @add_rotation_function(
+            method_name,
+            allowed_orders={0, 1},
+            handles_clipping=False,
+            handles_image_nans=False,
+            handles_nan_missing=False,
+        )
+        def _custom_v1(image, matrix, shift, order, missing, clip):
+            """
+            * First custom doc with {braces}.
+            """
+            return image
+
+        expected_token = f"``'{method_name}'``"
+        assert expected_token in affine_transform.__doc__
+        assert expected_token in GenericMap.rotate.__doc__
+        assert "First custom doc with {braces}." in affine_transform.__doc__
+
+        @add_rotation_function(
+            method_name,
+            allowed_orders={0, 1},
+            handles_clipping=False,
+            handles_image_nans=False,
+            handles_nan_missing=False,
+        )
+        def _custom_v2(image, matrix, shift, order, missing, clip):
+            """
+            * Second custom doc.
+            """
+            return image
+
+        assert affine_transform.__doc__.count(expected_token) == 1
+        assert GenericMap.rotate.__doc__.count(expected_token) == 1
+        assert "First custom doc" not in affine_transform.__doc__
+        assert "Second custom doc." in affine_transform.__doc__
+
+        @add_rotation_function(
+            method_name,
+            allowed_orders={0, 1},
+            handles_clipping=False,
+            handles_image_nans=False,
+            handles_nan_missing=False,
+        )
+        def _custom_no_doc(image, matrix, shift, order, missing, clip):
+            return image
+
+        assert f"**Specific notes for the '{method_name}' rotation method:**" not in affine_transform.__doc__
+    finally:
+        _rotation_registry.pop(method_name, None)
+        _rotation_notes.pop(method_name, None)
+        _update_rotation_docstrings()
+
+    assert affine_transform.__doc__ == orig_affine_doc
+    assert GenericMap.rotate.__doc__ == orig_rotate_doc

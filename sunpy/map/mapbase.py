@@ -45,7 +45,7 @@ import sunpy.visualization.colormaps
 from sunpy import config, log
 from sunpy.coordinates.utils import get_rectangle_coordinates
 from sunpy.image.resample import resample as sunpy_image_resample
-from sunpy.image.transform import _get_transform_method, _rotation_function_names, affine_transform
+from sunpy.image.transform import _get_transform_method, _register_rotation_docstring, affine_transform
 from sunpy.io._file_tools import write_file
 from sunpy.map.mixins.mapmeta import (
     MapMetaMixin,
@@ -56,7 +56,6 @@ from sunpy.map.mixins.mapmeta import (
 from sunpy.map.plotting.mpl_plotter import MapPlotter
 from sunpy.util import MetaDict, extent_in_other_wcs, warn_deprecated
 from sunpy.util.decorators import (
-    add_common_docstring,
     cached_property_based_on,
     deprecated,
 )
@@ -1264,7 +1263,7 @@ class GenericMap(MapMetaMixin, NDCube, metaclass=GenericMapDeprecationMeta):
                                      plot_settings=self.plot_settings)
         return new_map
 
-    @add_common_docstring(rotation_function_names=_rotation_function_names)
+    @_register_rotation_docstring
     @u.quantity_input
     def rotate(self, angle: u.deg = None, rmatrix=None, order=3, scale=1.0,
                recenter=False, missing=np.nan, *, method='scipy', clip=True):
