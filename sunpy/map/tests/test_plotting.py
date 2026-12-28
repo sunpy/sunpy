@@ -12,6 +12,7 @@ from matplotlib.figure import Figure
 import astropy.units as u
 from astropy.coordinates import SkyCoord
 from astropy.wcs import WCS
+from astropy.wcs.wcsapi import SlicedLowLevelWCS
 
 import sunpy
 import sunpy.coordinates
@@ -511,3 +512,119 @@ def test_degree_map_wcs_resample(carrington_map):
     # set() (astropy#20417), which is what rebinning does to the map WCS
     rebinned = carrington_map.rebin((2, 2))
     assert u.allclose(rebinned.scale[0], 2 * carrington_map.scale[0])
+
+
+@pytest.mark.parametrize(("method", "kwargs"), [
+    ("draw_grid", {"grid_spacing": (5, 5) * u.deg}),
+    ("draw_limb", {}),
+    ("draw_extent", {}),
+    ("draw_quadrangle", {
+        "bottom_left": (50, 50) * u.pix,
+        "width": 30 * u.pix,
+        "height": 50 * u.pix,
+    }),
+    ("draw_contours", {"levels": np.arange(1, 100, 10) * u.percent}),
+])
+def test_auto_format_plot_methods(aia171_test_map, method, kwargs):
+    # Unformatted axes receive standard title and axis labels
+    fig = Figure()
+    ax = fig.add_subplot(projection=aia171_test_map)
+    getattr(aia171_test_map, method)(axes=ax, **kwargs)
+    assert ax.get_title() == aia171_test_map.latex_name
+    assert ax.coords[0].get_axislabel() == "Helioprojective Longitude (Solar-X)"
+    assert ax.coords[1].get_axislabel() == "Helioprojective Latitude (Solar-Y)"
+
+    # Existing custom title and axis labels are preserved
+    fig_custom = Figure()
+    ax_custom = fig_custom.add_subplot(projection=aia171_test_map)
+    ax_custom.set_title("Custom Title")
+    ax_custom.coords[0].set_axislabel("Custom X")
+    ax_custom.coords[1].set_axislabel("Custom Y")
+    getattr(aia171_test_map, method)(axes=ax_custom, **kwargs)
+    assert ax_custom.get_title() == "Custom Title"
+    assert ax_custom.coords[0].get_axislabel() == "Custom X"
+    assert ax_custom.coords[1].get_axislabel() == "Custom Y"
+
+
+def test_plot_preserves_and_overrides_formatting(aia171_test_map, hmi_test_map):
+    # Overlay plot() preserves non-default title and axis labels
+    fig = Figure()
+    ax = fig.add_subplot(projection=aia171_test_map)
+    aia171_test_map.plot(axes=ax, title="Base Map Title")
+    ax.coords[0].set_axislabel("Custom X")
+    hmi_test_map.plot(axes=ax)
+    assert ax.get_title() == "Base Map Title"
+    assert ax.coords[0].get_axislabel() == "Custom X"
+
+    # Explicit title=False clears title while setting axis labels
+    fig_no_title = Figure()
+    ax_no_title = fig_no_title.add_subplot(projection=aia171_test_map)
+    aia171_test_map.plot(axes=ax_no_title, title=False)
+    assert ax_no_title.get_title() == ""
+    assert ax_no_title.coords[0].get_axislabel() == "Helioprojective Longitude (Solar-X)"
+
+    # annotate=False skips formatting
+    fig_no_annot = Figure()
+    ax_no_annot = fig_no_annot.add_subplot(projection=aia171_test_map)
+    aia171_test_map.plot(axes=ax_no_annot, annotate=False)
+    assert ax_no_annot.get_title() == ""
+    assert ax_no_annot.coords[0].get_axislabel() == "custom:pos.helioprojective.lon"
+
+    # Title from plot_settings is used for draw_contours without leaking into contour kwargs
+    smap_with_title = copy.deepcopy(aia171_test_map)
+    smap_with_title.plot_settings["title"] = "Settings Title"
+    fig_settings = Figure()
+    ax_settings = fig_settings.add_subplot(projection=smap_with_title)
+    smap_with_title.draw_contours([10, 50] * u.percent, axes=ax_settings)
+    assert ax_settings.get_title() == "Settings Title"
+
+    # Falsy plot_settings["title"] does not set literal "False"
+    smap_false_title = copy.deepcopy(aia171_test_map)
+    smap_false_title.plot_settings["title"] = False
+    fig_false = Figure()
+    ax_false = fig_false.add_subplot(projection=smap_false_title)
+    smap_false_title.plot(axes=ax_false)
+    assert ax_false.get_title() == ""
+
+
+def test_auto_format_respects_suppressed_plot_and_edge_cases(aia171_test_map):
+    # plot(title=False) followed by draw_* does not re-add the default title
+    fig = Figure()
+    ax = fig.add_subplot(projection=aia171_test_map)
+    aia171_test_map.plot(axes=ax, title=False)
+    aia171_test_map.draw_grid(axes=ax)
+    aia171_test_map.draw_limb(axes=ax)
+    assert ax.get_title() == ""
+    assert ax.coords[0].get_axislabel() == "Helioprojective Longitude (Solar-X)"
+
+    # plot(annotate=False) followed by draw_* keeps the axes unannotated
+    fig_no_annot = Figure()
+    ax_no_annot = fig_no_annot.add_subplot(projection=aia171_test_map)
+    aia171_test_map.plot(axes=ax_no_annot, annotate=False)
+    aia171_test_map.draw_grid(axes=ax_no_annot)
+    aia171_test_map.draw_quadrangle(
+        (50, 50) * u.pix, width=30 * u.pix, height=50 * u.pix, axes=ax_no_annot
+    )
+    assert ax_no_annot.get_title() == ""
+    assert ax_no_annot.coords[0].get_axislabel() == "custom:pos.helioprojective.lon"
+
+    # Clearing the axes resets the auto-format state
+    ax_no_annot.clear()
+    aia171_test_map.draw_contours([10, 50] * u.percent, axes=ax_no_annot)
+    assert ax_no_annot.get_title() == aia171_test_map.latex_name
+    assert ax_no_annot.coords[0].get_axislabel() == "Helioprojective Longitude (Solar-X)"
+
+    # Non-center custom titles are preserved without adding a center title
+    fig_left = Figure()
+    ax_left = fig_left.add_subplot(projection=aia171_test_map)
+    ax_left.set_title("Left Title", loc="left")
+    aia171_test_map.draw_limb(axes=ax_left)
+    assert ax_left.get_title(loc="left") == "Left Title"
+    assert ax_left.get_title(loc="center") == ""
+
+    # APE-14 WCSAxes without .wcs attribute still work with draw_*
+    sliced_wcs = SlicedLowLevelWCS(aia171_test_map.wcs, (slice(None), slice(None)))
+    fig_sliced = Figure()
+    ax_sliced = fig_sliced.add_subplot(projection=sliced_wcs)
+    aia171_test_map.draw_limb(axes=ax_sliced)
+    assert ax_sliced.get_title() == aia171_test_map.latex_name

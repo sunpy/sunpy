@@ -1,0 +1,1 @@
+`~sunpy.map.GenericMap.draw_contours` and the other ``draw_*`` plotting methods now apply the default map title and formatted axis labels when the axes do not already have them set, and `~sunpy.map.GenericMap.plot` no longer overwrites existing custom titles or axis labels.
