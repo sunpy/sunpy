@@ -623,7 +623,10 @@ class GenericTimeSeries:
         if self == others:
             return self
         elif isinstance(others, Iterable):
-            if len(others) == 1 and self == next(iter(others)):
+            # Materialize non-sized / single-pass iterables (e.g. generators) once
+            # so length checks and multiple passes below do not fail or exhaust them.
+            others = list(others)
+            if len(others) == 1 and self == others[0]:
                 return self
 
         # Check the sources match if specified.

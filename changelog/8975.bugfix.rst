@@ -1,0 +1,1 @@
+Fixed `GenericTimeSeries.concatenate` crashing with ``TypeError`` when given a generator or other non-sized `~collections.abc.Iterable`.
