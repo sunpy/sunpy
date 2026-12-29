@@ -1,11 +1,24 @@
 """
 This module implements a function to understand chaincodes from HELIO.
 """
+
 import numpy as np
+
+from sunpy.util.decorators import deprecated
 
 __all__ = ["Chaincode"]
 
 
+HEC_DEPRECATION_MESSAGE = (
+    "The HELIO webservice is no longer maintained and its availability cannot be guaranteed. "
+    "The ``HECClient`` class and the ``sunpy.net.helio`` module are deprecated "
+    "and are scheduled to be removed in a future version of sunpy. "
+    "If you rely on this client, or have information about the status of the service "
+    "please open an issue on GitHub."
+)
+
+
+@deprecated(since="8.1", message=HEC_DEPRECATION_MESSAGE)
 class Chaincode(np.ndarray):
     """
     A tool to infer some information from chaincodes produced by HELIO Feature
@@ -33,7 +46,7 @@ class Chaincode(np.ndarray):
     --------
     >>> from sunpy.net.helio.chaincode import Chaincode
     >>> cc = Chaincode([-88, 812], "44464655567670006011212222324",
-    ...     xdelta=2.629, ydelta=2.629)
+    ...     xdelta=2.629, ydelta=2.629)  # doctest: +IGNORE_WARNINGS
     >>> fig = plt.figure()   # doctest: +SKIP
     >>> ax = fig.add_subplot(111)   # doctest: +SKIP
     >>> x,y = zip(cc.coordinates)   # doctest: +SKIP

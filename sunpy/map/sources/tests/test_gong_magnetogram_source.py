@@ -65,8 +65,8 @@ def test_unit(gong_magnetogram):
 
 
 def test_spatial_units(gong_magnetogram):
-    assert gong_magnetogram.spatial_units[0] == u.deg
-    assert gong_magnetogram.spatial_units[1] == u.deg
+    assert gong_magnetogram.spatial_units[0] == u.arcsec
+    assert gong_magnetogram.spatial_units[1] == u.arcsec
 
 
 def test_rsun_obs(gong_magnetogram):

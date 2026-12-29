@@ -13,7 +13,7 @@ from sunpy.net.helio.parser import (
     webservice_parser,
     wsdl_retriever,
 )
-from sunpy.util.exceptions import SunpyUserWarning
+from sunpy.util.exceptions import SunpyDeprecationWarning, SunpyUserWarning
 
 # Currently helio makes unverified requests - this filter should be removed when
 # https://github.com/sunpy/sunpy/issues/4401 is fixed
@@ -23,7 +23,8 @@ pytestmark = [pytest.mark.filterwarnings('ignore:Unverified HTTPS request is bei
 @pytest.fixture(scope="session")
 def client():
     try:
-        client = HECClient()
+        with pytest.warns(SunpyDeprecationWarning):
+            client = HECClient()
         return client
     # If no links are found, the client should raise a ValueError
     except ValueError:
@@ -265,7 +266,8 @@ def test_link_test_on_urlerror(mock_link_test):
 @mock.patch('sunpy.net.helio.parser.link_test', return_value='some text read')
 @mock.patch('sunpy.net.helio.hec.Client', side_effect=SSLError('SSL error'))
 def test_ssl_verify_error(mock_webservice, mock_taverna, mock_link, mock_zeep, caplog):
-    client = HECClient()
+    with pytest.warns(SunpyDeprecationWarning):
+        client = HECClient()
     query = client.search(a.Time('2023/02/03', '2023/02/03'))
     assert len(query) == 0
     assert "Set the 'NO_VERIFY_HELIO_SSL' environment variable disable SSL verification for Helio." in caplog.text

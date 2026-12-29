@@ -1,7 +1,7 @@
 repos:
     # This should be before any formatting hooks like isort
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: "v0.17.6"
+    rev: "v0.17.7"
     hooks:
       - id: ruff-check
         args: ["--fix", "--show-fixes"]
@@ -42,7 +42,7 @@ repos:
         types_or: [python, rst]
         exclude: *exclude_dirs
   - repo: https://github.com/sphinx-contrib/sphinx-lint
-    rev: v1.0.2
+    rev: v1.1.0
     hooks:
       - id: sphinx-lint
         types_or: [python, rst]

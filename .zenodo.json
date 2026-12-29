@@ -48,12 +48,12 @@
             "affiliation": "University College London, Mullard Space Science Laboratory (UCL/MSSL)"
         },
         {
-            "name": "Simon Liedtke"
-        },
-        {
             "name": "Will Barnes",
             "orcid": "0000-0001-9642-6089",
             "affiliation": "Department of Physics, American University & NASA Goddard Space Flight Center"
+        },
+        {
+            "name": "Simon Liedtke"
         },
         {
             "name": "Laura Hayes",
@@ -107,6 +107,11 @@
             "affiliation": "Aperio Software Ltd."
         },
         {
+            "name": "Shane Maloney",
+            "orcid": "0000-0002-4715-1805",
+            "affiliation": "Dublin Institute for Advanced Studies"
+        },
+        {
             "name": "Russell Hewett",
             "orcid": "0000-0001-8944-4705",
             "affiliation": "Department of Mathematics, Virginia Polytechnic Institute and State University"
@@ -120,15 +125,15 @@
             "affiliation": "School of Computing and Electrical Engineering, Indian Institute of Technology Mandi"
         },
         {
-            "name": "Shane Maloney",
-            "orcid": "0000-0002-4715-1805",
-            "affiliation": "Dublin Institute for Advanced Studies"
-        },
-        {
             "name": "Asish Panda"
         },
         {
             "name": "Matt Earnshaw"
+        },
+        {
+            "name": "Alasdair Wilson",
+            "orcid": "0000-0003-0820-8159",
+            "affiliation": "Oxford Research Software Engineering Team, University of Oxford"
         },
         {
             "name": "Nitin Choudhary",
@@ -152,11 +157,6 @@
             "name": "Saurav Kumar Roy",
             "orcid": "0009-0007-3703-6532",
             "affiliation": "Amrita Vishwa Vidyapeetham, Amritapuri"
-        },
-        {
-            "name": "Alasdair Wilson",
-            "orcid": "0000-0003-0820-8159",
-            "affiliation": "Oxford Research Software Engineering Team, University of Oxford"
         },
         {
             "name": "Pratham Hole",
@@ -199,6 +199,11 @@
         },
         {
             "name": "Rajul Srivastava"
+        },
+        {
+            "name": "Herman le Roux",
+            "orcid": "0000-0002-1805-0706",
+            "affiliation": "Dublin Institute for Advanced Studies and the Technological University of the Shannon"
         },
         {
             "name": "Yash Jain",
@@ -278,11 +283,6 @@
         {
             "name": "Monica Bobra",
             "orcid": "0000-0002-5662-9604"
-        },
-        {
-            "name": "Herman le Roux",
-            "orcid": "0000-0002-1805-0706",
-            "affiliation": "Dublin Institute for Advanced Studies and the Technological University of the Shannon"
         },
         {
             "name": "Jose Ivan Campos Rozo",
@@ -531,6 +531,11 @@
             "orcid": "0000-0001-6628-8033"
         },
         {
+            "name": "Pragyaan Gaur",
+            "orcid": "0009-0009-4037-2478",
+            "affiliation": "National Institute of Technology Agartala"
+        },
+        {
             "name": "Rutuja Surve"
         },
         {
@@ -682,8 +687,18 @@
             "name": "Bernhard M. Wiedemann"
         },
         {
+            "name": "Bhuvan Somisetty",
+            "orcid": "0009-0003-1932-1277",
+            "affiliation": "Polaris School of Technology"
+        },
+        {
             "name": "Carlos Molina",
             "orcid": "0000-0003-0300-4106"
+        },
+        {
+            "name": "Daragh M. Hollman",
+            "orcid": "0009-0004-8128-2384",
+            "affiliation": "Dublin Institute for Advanced Studies"
         },
         {
             "name": "Diya Khetarpal",
@@ -709,6 +724,11 @@
             "name": "Kritika Ranjan",
             "orcid": "0000-0001-5638-016X",
             "affiliation": "Jain (Deemed-to-be University), Bangalore"
+        },
+        {
+            "name": "Kumar Amityush",
+            "orcid": "0009-0002-7950-0886",
+            "affiliation": "Indian Institute of Technology, Madras, India"
         },
         {
             "name": "Mridul Pandey"
@@ -788,15 +808,13 @@
             "affiliation": "Southwest Research Institute"
         },
         {
-            "name": "Daragh M. Hollman",
-            "orcid": "0009-0004-8128-2384",
-            "affiliation": "Dublin Institute for Advanced Studies"
-        },
-        {
             "name": "Ed Behn"
         },
         {
             "name": "Ed Mansky"
+        },
+        {
+            "name": "Eesh Saxena"
         },
         {
             "name": "Emmanuel Arias"
@@ -842,7 +860,17 @@
             "affiliation": "Indian Institute of Astrophysics, Bengaluru"
         },
         {
+            "name": "Harshvardhan Lokare",
+            "orcid": "ORCID 0009-0006-8650-2766",
+            "affiliation": "NxtWave of Innovation in Advanced Technologies"
+        },
+        {
             "name": "Igor Babuschkin"
+        },
+        {
+            "name": "Ingo Michaelis",
+            "orcid": "0000-0001-9741-4063",
+            "affiliation": "GFZ Helmholtz Centre for Geosciences"
         },
         {
             "name": "James Calixto"
@@ -862,6 +890,11 @@
             "affiliation": "University of Massachusetts Amherst"
         },
         {
+            "name": "Karl M. Hill",
+            "orcid": "0009-0002-6847-3368",
+            "affiliation": "Jacobs, Chantilly, VA, USA"
+        },
+        {
             "name": "Kaustubh Chaudhari",
             "orcid": "0000-0003-1734-5075",
             "affiliation": "Atal Bihari Vajpayee Indian Institute of Information Technology and Management, Gwalior"
@@ -873,11 +906,6 @@
         },
         {
             "name": "Koustav Ghosh"
-        },
-        {
-            "name": "Kumar Amityush",
-            "orcid": "0009-0002-7950-0886",
-            "affiliation": "Indian Institute of Technology, Madras, India"
         },
         {
             "name": "Kurt McKee",
@@ -907,6 +935,10 @@
         },
         {
             "name": "Mika"
+        },
+        {
+            "name": "Mike German",
+            "orcid": "0000-0002-5379-9173"
         },
         {
             "name": "Mouloudi Mohamed Lyes"
@@ -961,6 +993,9 @@
             "name": "Rohan Sharma"
         },
         {
+            "name": "Sahil Pojee"
+        },
+        {
             "name": "Samuel T. Badman",
             "orcid": "0000-0002-6145-436X",
             "affiliation": "Center for Astrophysics | Harvard & Smithsonian"
@@ -968,6 +1003,13 @@
         {
             "name": "Shashank Srikanth",
             "affiliation": "International Institute of Information Technology, Hyderabad"
+        },
+        {
+            "name": "Shaurya Mulik"
+        },
+        {
+            "name": "Shawn Polson",
+            "orcid": "0000-0003-0619-5745"
         },
         {
             "name": "Shubham Jain"
@@ -981,6 +1023,9 @@
             "name": "Sirjan Hansda",
             "orcid": "0009-0004-0333-3166",
             "affiliation": "Indian Institute of Science, Karnataka"
+        },
+        {
+            "name": "Soumyaranjan Dash"
         },
         {
             "name": "Suleiman Farah",

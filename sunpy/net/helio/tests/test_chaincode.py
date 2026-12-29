@@ -1,6 +1,9 @@
 import numpy as np
+import pytest
 
 from sunpy.net.helio.chaincode import Chaincode
+
+pytestmark = pytest.mark.filterwarnings("ignore::sunpy.util.exceptions.SunpyDeprecationWarning")
 
 
 def test_ends():

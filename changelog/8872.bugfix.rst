@@ -1,1 +1,0 @@
-Fixed `~sunpy.map.GenericMap` silently ignoring a ``unit`` keyword argument passed to the constructor.
