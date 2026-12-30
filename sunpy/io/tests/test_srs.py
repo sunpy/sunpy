@@ -85,8 +85,18 @@ def test_20100929_srs():
     assert table.meta['issued'] == datetime.datetime(2010, 9, 29, 0, 30)
 
 
-@pytest.mark.parametrize(('text', 'longitude'),
-                         [(elem['text'], elem['longitude']) for elem in COORDINATES])
+@pytest.mark.parametrize(
+    ('text', 'longitude'),
+    [
+        *((elem['text'], elem['longitude']) for elem in COORDINATES),
+        ('W10', 10),
+        ('E10', -10),
+        ('W10.5', 10.5),
+        ('E10.5', -10.5),
+        ('N10.5W05', 5),
+        ('N10.5E05', -5),
+    ],
+)
 def test_parse_longitude(text, longitude):
     assert srs.parse_longitude(text) == longitude
 

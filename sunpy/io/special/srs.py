@@ -224,11 +224,13 @@ def get_meta_data(header, supplementary_lines):
 
 def parse_longitude(value):
     """
-    Parse longitude in the form "W10" or "E10".
+    Parse longitude in the form "W10", "E10", "N10W05", or "N10E05".
     """
     lonsign = {'W': 1, 'E': -1}
-    if "W" in value or "E" in value:
-        return lonsign[value[3]] * float(value[4:])
+
+    for i, char in enumerate(value):
+        if char in lonsign:
+            return lonsign[char] * float(value[i + 1:])
 
 
 def parse_latitude(value):
