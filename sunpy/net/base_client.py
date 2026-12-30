@@ -459,6 +459,10 @@ class BaseClient(ABC):
         This enables the user to search for data using the client.
 
         Must return a subclass of `BaseQueryResponse`.
+
+        `~sunpy.net.Fido.search` calls this method in a worker thread, next to
+        the searches of other clients. It never runs two searches of the same
+        client class at once.
         """
 
     @abstractmethod

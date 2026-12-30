@@ -622,6 +622,9 @@ class JSOCClient(BaseClient):
         an empty {}, if it occurs before any passed prime-key. Any empty curly braces
         that is present at last of the pkstr, can be skipped.
         """
+        # Work on a copy: the default dict is shared by every call, and this
+        # method writes into it, so two searches at once would mix their keys
+        primekey = dict(primekey)
         # Extract and format segment
         # Convert list of segments into a comma-separated string
         if segment:
