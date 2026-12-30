@@ -1,0 +1,1 @@
+Fix `~sunpy.io.special.srs.parse_longitude` to parse standalone longitude strings (such as ``"W10"`` and ``"E10"``) without raising an ``IndexError``.
