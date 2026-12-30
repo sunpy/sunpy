@@ -25,6 +25,7 @@ Notes
 import collections
 import collections.abc
 import math
+import mmap
 import os
 import re
 import sys
@@ -49,6 +50,11 @@ def read(filepath, hdus=None, memmap=None, **kwargs):
         The fits file to be read.
     hdus : `int` or iterable
         The HDU indexes to read from the file.
+    memmap : `bool`, optional
+        Whether to memory map the data, i.e., keep it on disk rather than in RAM.
+        If `True`, a warning is emitted for each image that cannot be memory mapped,
+        and that image is loaded into RAM instead.
+        By default, memory mapping is attempted without any such warning.
     **kwargs : `dict`, optional
         Passed to `astropy.io.fits.open`.
 
@@ -65,7 +71,9 @@ def read(filepath, hdus=None, memmap=None, **kwargs):
     Also all comments in the original file are concatenated into a single
     "comment" key in the returned FileHeader.
     """
-    with fits.open(filepath, ignore_blank=True, memmap=memmap, **kwargs) as hdulist:
+    # With memmap=True, astropy raises an error for images that need to be scaled.
+    # With memmap=None, it also attempts to memory map, but falls back to using RAM.
+    with fits.open(filepath, ignore_blank=True, memmap=None if memmap else memmap, **kwargs) as hdulist:
         if hdus is not None:
             if isinstance(hdus, int):
                 hdulist = hdulist[hdus]
@@ -89,8 +97,39 @@ def read(filepath, hdus=None, memmap=None, **kwargs):
                     message += '\n'
                 message += repr(e)
                 warn_user(message)
+                continue
+            if memmap and hdu.is_image and hdu.data is not None and not _is_memory_mapped(hdu.data):
+                warn_user(f"HDU {i} could not be memory mapped{_no_memmap_reason(hdu, header)}. "
+                          "The data has been loaded into RAM instead.")
 
     return pairs
+
+
+def _is_memory_mapped(array):
+    """
+    Whether an array is ultimately backed by a memory-mapped file.
+    """
+    # Views can be nested, so follow the chain of bases all the way down
+    base = array
+    while base is not None:
+        if isinstance(base, mmap.mmap):
+            return True
+        base = getattr(base, "base", None)
+    return False
+
+
+def _no_memmap_reason(hdu, header):
+    """
+    The reason, if known, that the data of an image HDU cannot be memory mapped.
+
+    ``header`` must be from before the data was accessed, because astropy removes the
+    scaling keywords from ``hdu.header`` when it scales the data.
+    """
+    if isinstance(hdu, fits.CompImageHDU):
+        return " because the image is compressed"
+    if header.get("BSCALE", 1) != 1 or header.get("BZERO", 0) != 0 or "BLANK" in header:
+        return " because the image has to be scaled (BSCALE/BZERO/BLANK)"
+    return ""
 
 
 def get_header(afile):

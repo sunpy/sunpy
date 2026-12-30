@@ -1,4 +1,5 @@
 import mmap
+import warnings
 from collections import OrderedDict
 from pathlib import Path
 
@@ -10,7 +11,7 @@ import astropy.io.fits as fits
 from sunpy.data.test import get_test_data_filenames, get_test_filepath
 from sunpy.data.test.waveunit import MEDN_IMAGE, MQ_IMAGE, NA_IMAGE, SVSM_IMAGE
 from sunpy.io import _fits
-from sunpy.util import MetaDict, SunpyMetadataWarning
+from sunpy.util import MetaDict, SunpyMetadataWarning, SunpyUserWarning
 
 TEST_RHESSI_IMAGE = get_test_filepath('hsi_image_20101016_191218.fits')
 TEST_AIA_IMAGE = get_test_filepath('aia_171_level1.fits')
@@ -189,6 +190,79 @@ def test_read_memmap():
     base = data.base.base
     # When we are astropy 7.2+ this should be data.base.base
     assert base is None
+
+
+@pytest.fixture
+def image_data():
+    return np.arange(100, dtype=np.int16).reshape(10, 10)
+
+
+@pytest.fixture
+def plain_file(tmp_path, image_data):
+    path = tmp_path / "plain.fits"
+    fits.PrimaryHDU(image_data).writeto(path)
+    return path
+
+
+@pytest.fixture
+def compressed_file(tmp_path, image_data):
+    # The compressed image is in the second HDU, and the first HDU has no data
+    path = tmp_path / "compressed.fits"
+    fits.HDUList([fits.PrimaryHDU(), fits.CompImageHDU(image_data)]).writeto(path)
+    return path
+
+
+@pytest.fixture
+def scaled_file(tmp_path, image_data):
+    path = tmp_path / "scaled.fits"
+    hdu = fits.PrimaryHDU(2 * image_data.astype(float) + 1)
+    hdu.scale("int16", bscale=2, bzero=1)
+    hdu.writeto(path)
+    return path
+
+
+@pytest.fixture
+def gzipped_file(tmp_path, image_data):
+    path = tmp_path / "plain.fits.gz"
+    fits.PrimaryHDU(image_data).writeto(path)
+    return path
+
+
+def test_read_memmap_success_no_warning(plain_file, image_data):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        (data, _), = _fits.read(plain_file, memmap=True)
+    assert _fits._is_memory_mapped(data)
+    np.testing.assert_array_equal(data, image_data)
+
+
+def test_read_memmap_compressed(compressed_file, image_data):
+    with pytest.warns(SunpyUserWarning, match="HDU 1 could not be memory mapped because the image is compressed") as record:
+        pairs = _fits.read(compressed_file, memmap=True)
+    # There should be no warning for the empty first HDU
+    assert len(record) == 1
+    assert pairs[0].data is None
+    np.testing.assert_array_equal(pairs[1].data, image_data)
+
+
+def test_read_memmap_scaled(scaled_file, image_data):
+    with pytest.warns(SunpyUserWarning, match="HDU 0 could not be memory mapped because the image has to be scaled"):
+        (data, _), = _fits.read(scaled_file, memmap=True)
+    np.testing.assert_array_equal(data, 2 * image_data + 1)
+
+
+def test_read_memmap_unknown_reason(gzipped_file, image_data):
+    with pytest.warns(SunpyUserWarning, match="HDU 0 could not be memory mapped. The data"):
+        (data, _), = _fits.read(gzipped_file, memmap=True)
+    np.testing.assert_array_equal(data, image_data)
+
+
+@pytest.mark.parametrize("memmap", [None, False])
+@pytest.mark.parametrize("fname", ["compressed_file", "scaled_file", "gzipped_file"])
+def test_read_memmap_not_requested_no_warning(fname, memmap, request):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        _fits.read(request.getfixturevalue(fname), memmap=memmap)
 
 
 def test_merge_multiple_comment_history_entries():
