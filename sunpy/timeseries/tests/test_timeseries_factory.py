@@ -3,6 +3,8 @@ import logging
 import os
 from collections import OrderedDict
 from pathlib import Path
+from unittest import mock
+from urllib.error import HTTPError
 
 import numpy as np
 import pytest
@@ -97,6 +99,17 @@ def test_from_url():
     ts = sunpy.timeseries.TimeSeries(url)
     assert isinstance(ts[0], sunpy.timeseries.GenericTimeSeries)
     assert isinstance(ts[1], sunpy.timeseries.GenericTimeSeries)
+
+
+@mock.patch('sunpy.timeseries.timeseries_factory.cache.download',
+            side_effect=HTTPError('http://testing.com/test.fits', 500,
+                                  'Internal Server Error', {}, None))
+def test_url_download_http_error_not_masked(mock_download):
+    # HTTPError takes five arguments, so the factory must re-raise it unchanged
+    # instead of failing with a TypeError while re-wrapping the message.
+    with pytest.raises(HTTPError):
+        sunpy.timeseries.TimeSeries('http://testing.com/test.fits')
+
 
 @pytest.mark.remote_data
 def test_from_uri():

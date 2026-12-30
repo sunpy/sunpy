@@ -531,6 +531,11 @@
             "orcid": "0000-0001-6628-8033"
         },
         {
+            "name": "Pragyaan Gaur",
+            "orcid": "0009-0009-4037-2478",
+            "affiliation": "National Institute of Technology Agartala"
+        },
+        {
             "name": "Rutuja Surve"
         },
         {
@@ -637,11 +642,6 @@
             "affiliation": "Leibniz Institute for Astrophysics Potsdam"
         },
         {
-            "name": "Pragyaan Gaur",
-            "orcid": "0009-0009-4037-2478",
-            "affiliation": "National Institute of Technology Agartala"
-        },
-        {
             "name": "Priyank Lodha"
         },
         {
@@ -696,6 +696,11 @@
             "orcid": "0000-0003-0300-4106"
         },
         {
+            "name": "Daragh M. Hollman",
+            "orcid": "0009-0004-8128-2384",
+            "affiliation": "Dublin Institute for Advanced Studies"
+        },
+        {
             "name": "Diya Khetarpal",
             "orcid": "0009-0009-4729-6797"
         },
@@ -719,6 +724,11 @@
             "name": "Kritika Ranjan",
             "orcid": "0000-0001-5638-016X",
             "affiliation": "Jain (Deemed-to-be University), Bangalore"
+        },
+        {
+            "name": "Kumar Amityush",
+            "orcid": "0009-0002-7950-0886",
+            "affiliation": "Indian Institute of Technology, Madras, India"
         },
         {
             "name": "Mridul Pandey"
@@ -796,11 +806,6 @@
             "name": "Chris Lowder",
             "orcid": "0000-0001-8318-8229",
             "affiliation": "Southwest Research Institute"
-        },
-        {
-            "name": "Daragh M. Hollman",
-            "orcid": "0009-0004-8128-2384",
-            "affiliation": "Dublin Institute for Advanced Studies"
         },
         {
             "name": "Ed Behn"
@@ -903,11 +908,6 @@
             "name": "Koustav Ghosh"
         },
         {
-            "name": "Kumar Amityush",
-            "orcid": "0009-0002-7950-0886",
-            "affiliation": "Indian Institute of Technology, Madras, India"
-        },
-        {
             "name": "Kurt McKee",
             "orcid": "0000-0002-8547-8489",
             "affiliation": "University of Chicago"
@@ -993,6 +993,9 @@
             "name": "Rohan Sharma"
         },
         {
+            "name": "Sahil Pojee"
+        },
+        {
             "name": "Samuel T. Badman",
             "orcid": "0000-0002-6145-436X",
             "affiliation": "Center for Astrophysics | Harvard & Smithsonian"
@@ -1000,6 +1003,9 @@
         {
             "name": "Shashank Srikanth",
             "affiliation": "International Institute of Information Technology, Hyderabad"
+        },
+        {
+            "name": "Shaurya Mulik"
         },
         {
             "name": "Shawn Polson",
