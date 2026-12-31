@@ -24,6 +24,35 @@ from sunpy.visualization.visualization import _PrecomputedPixelCornersTransform
 __all__ = ['MapPlotter']
 
 
+_PHYSICAL_TYPE_TO_CTYPE = {
+    'custom:pos.heliographic.stonyhurst.lon': 'HGLN',
+    'custom:pos.heliographic.carrington.lon': 'CRLN',
+    'custom:pos.helioprojective.lon': 'HPLN',
+    'custom:pos.helioprojectiveradial.lon': 'HRLN',
+    'custom:pos.heliocentric.x': 'SOLX',
+    'custom:pos.heliographic.stonyhurst.lat': 'HGLT',
+    'custom:pos.heliographic.carrington.lat': 'CRLT',
+    'custom:pos.helioprojective.lat': 'HPLT',
+    'custom:pos.helioprojectiveradial.lat': 'HRLT',
+    'custom:pos.heliocentric.y': 'SOLY',
+}
+
+
+def _axis_label_from_wcs(wcs, axis_index):
+    physical_type = wcs.world_axis_physical_types[axis_index]
+    if physical_type in _PHYSICAL_TYPE_TO_CTYPE:
+        return axis_labels_from_ctype(_PHYSICAL_TYPE_TO_CTYPE[physical_type], None)
+    if hasattr(wcs, 'wcs') and hasattr(wcs.wcs, 'ctype'):
+        return axis_labels_from_ctype(wcs.wcs.ctype[axis_index], None)
+    return axis_labels_from_ctype(physical_type or '', None)
+
+
+def _axes_wcs_matches(axes_wcs, map_wcs, tolerance=0.01):
+    if hasattr(axes_wcs, 'wcs') and hasattr(map_wcs, 'wcs'):
+        return axes_wcs.wcs.compare(map_wcs.wcs, tolerance=tolerance)
+    return False
+
+
 class MapPlotter:
     """
     Handles the plotting of a `~sunpy.map.GenericMap`.
@@ -540,9 +569,8 @@ class MapPlotter:
 
             # WCSAxes has unit identifiers on the tick labels, so no need
             # to add unit information to the label
-            ctype = axes.wcs.wcs.ctype
-            axes.coords[0].set_axislabel(axis_labels_from_ctype(ctype[0], None))
-            axes.coords[1].set_axislabel(axis_labels_from_ctype(ctype[1], None))
+            axes.coords[0].set_axislabel(_axis_label_from_wcs(axes.wcs, 0))
+            axes.coords[1].set_axislabel(_axis_label_from_wcs(axes.wcs, 1))
 
         # Take a deep copy here so that a norm in imshow_kwargs doesn't get modified
         # by setting it's vmin and vmax
@@ -563,7 +591,7 @@ class MapPlotter:
 
         # Disable autoalignment if it is not necessary
         # TODO: revisit tolerance value
-        if autoalign is True and axes.wcs.wcs.compare(self.smap.wcs.wcs, tolerance=0.01):
+        if autoalign is True and _axes_wcs_matches(axes.wcs, self.smap.wcs, tolerance=0.01):
             autoalign = False
 
         if autoalign in {True, 'image'}:
@@ -689,7 +717,7 @@ class MapPlotter:
             raise TypeError("The axes need to be an instance of WCSAxes. "
                             "To fix this pass set the `projection` keyword "
                             "to this map when creating the axes.")
-        elif warn_different_wcs and not axes.wcs.wcs.compare(self.smap.wcs.wcs, tolerance=0.01):
+        elif warn_different_wcs and not _axes_wcs_matches(axes.wcs, self.smap.wcs, tolerance=0.01):
             warn_user('The map world coordinate system (WCS) is different from the axes WCS. '
                       'The map data axes may not correctly align with the coordinate axes. '
                       'To automatically transform the data to the coordinate axes, specify '

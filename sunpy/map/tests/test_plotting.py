@@ -511,3 +511,29 @@ def test_degree_map_wcs_resample(carrington_map):
     # set() (astropy#20417), which is what rebinning does to the map WCS
     rebinned = carrington_map.rebin((2, 2))
     assert u.allclose(rebinned.scale[0], 2 * carrington_map.scale[0])
+
+
+def test_plot_on_sliced_low_level_wcs(aia171_test_map):
+    # Regression test for sunpy#8416: plotting on a WCSAxes backed by a
+    # non-FITS APE-14 WCS (such as SlicedLowLevelWCS) should not raise AttributeError.
+    from astropy.wcs.wcsapi import SlicedLowLevelWCS
+
+    sliced_wcs = SlicedLowLevelWCS(aia171_test_map.wcs, (slice(10, None), slice(10, None)))
+    fig = Figure()
+    ax = fig.add_subplot(projection=sliced_wcs)
+    with pytest.warns(SunpyUserWarning, match="map world coordinate system"):
+        aia171_test_map.plot(axes=ax, autoalign=False)
+
+    assert ax.coords[0].get_axislabel() == "Helioprojective Longitude (Solar-X)"
+    assert ax.coords[1].get_axislabel() == "Helioprojective Latitude (Solar-Y)"
+
+
+def test_plot_on_ape14_wcs_autoalign(aia171_test_map):
+    from astropy.wcs.wcsapi import SlicedLowLevelWCS
+
+    sliced_wcs = SlicedLowLevelWCS(aia171_test_map.wcs, (slice(10, None), slice(10, None)))
+    fig = Figure()
+    ax = fig.add_subplot(projection=sliced_wcs)
+    aia171_test_map.plot(axes=ax, autoalign=True)
+    assert ax.coords[0].get_axislabel() == "Helioprojective Longitude (Solar-X)"
+    assert ax.coords[1].get_axislabel() == "Helioprojective Latitude (Solar-Y)"
