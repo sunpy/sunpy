@@ -740,7 +740,10 @@ class MapMetaMixin:
 
         pv_values = []
         for k in pv_keys:
-            i, m = int(k[2]), int(k[4:])
+            if k[4] == "_":
+                i, m = int(k[2:4]), int(k[5:])
+            else:
+                i, m = int(k[2]), int(k[4:])
             pv_values.append((i, m, self.meta[k]))
         return pv_values
 

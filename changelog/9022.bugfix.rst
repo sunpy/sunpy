@@ -1,0 +1,1 @@
+Fixed parsing of FITS WCS ``PV`` keywords with two-digit axis numbers (e.g. ``PV10_1``) in map metadata, which previously raised a ``ValueError`` or silently assigned the wrong axis number.

@@ -448,6 +448,22 @@ def test_set_wcs_pv_values(aia171_test_map, new_pv, expected):
     assert smap.wcs.wcs.get_pv() == expected
 
 
+def test_pv_values_two_digit_axes(aia171_test_map):
+    """
+    PV keywords with two-digit axis numbers must be parsed correctly.
+    """
+    smap = deepcopy(aia171_test_map)
+    smap.meta["PV1_0"] = 1.0
+    smap.meta["PV10_1"] = 5.0
+    smap.meta["PV1_10"] = 2.0
+    smap.meta["PV10_11"] = 3.0
+    pv = smap._pv_values
+    assert (1, 0, 1.0) in pv
+    assert (10, 1, 5.0) in pv
+    assert (1, 10, 2.0) in pv
+    assert (10, 11, 3.0) in pv
+
+
 def test_set_wcs_keeps_non_transform_metadata(aia171_test_map):
     """
     Assigning a new WCS must leave non-transform metadata alone.
