@@ -100,6 +100,17 @@ def test_remove_composite_map(composite_test_map):
         composite_test_map.get_map(1)
 
 
+def test_add_map_after_removing_all_maps(composite_test_map):
+    composite_test_map = copy.deepcopy(composite_test_map)  # for thread safety
+    map_to_add = composite_test_map.get_map(0)
+    composite_test_map.remove_map(1)
+    composite_test_map.remove_map(0)
+
+    composite_test_map.add_map(map_to_add)
+
+    assert composite_test_map.get_zorder() == [0]
+
+
 def test_get_composite_map(composite_test_map, aia171_test_map, hmi_test_map):
     assert composite_test_map.get_map(0) == aia171_test_map
     assert composite_test_map.get_map(1) == hmi_test_map
